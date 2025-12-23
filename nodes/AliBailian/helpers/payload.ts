@@ -403,18 +403,18 @@ function buildTextToVideoPayload(context: IExecuteFunctions, itemIndex: number):
 		);
 	}
 
-	const confirmPricing = getParameter<boolean>(context, itemIndex, 'textConfirmPricing', {
-		defaultValue: false,
-		fallback: ['confirmPricing', 'pricingConfirmed'],
-	});
+	// const confirmPricing = getParameter<boolean>(context, itemIndex, 'textConfirmPricing', {
+	// 	defaultValue: false,
+	// 	fallback: ['confirmPricing', 'pricingConfirmed'],
+	// });
 
-	if (!confirmPricing) {
-		throw new NodeOperationError(
-			context.getNode(),
-			'Please confirm the billing for the selected model and resolution (cost = unit price x duration) before running Text to Video.',
-			{ itemIndex },
-		);
-	}
+	// if (!confirmPricing) {
+	// 	throw new NodeOperationError(
+	// 		context.getNode(),
+	// 		'Please confirm the billing for the selected model and resolution (cost = unit price x duration) before running Text to Video.',
+	// 		{ itemIndex },
+	// 	);
+	// }
 
 	const durationParam =
 		TEXT_TO_VIDEO_DURATION_PARAMS[model] ?? TEXT_TO_VIDEO_DURATION_PARAMS['wan2.5-t2v-preview'];

@@ -160,20 +160,20 @@ export const videoFields: INodeProperties[] = [
 			},
 		},
 	},
-	{
-		displayName: 'Confirm Pricing',
-		name: 'textConfirmPricing',
-		type: 'boolean',
-		default: false,
-		description:
-			'Whether you have confirmed the pricing for the selected model and resolution (fee = unit price x duration) before running',
-		displayOptions: {
-			show: {
-				resource: ['video'],
-				operation: ['textToVideo'],
-			},
-		},
-	},
+	// {
+	// 	displayName: 'Confirm Pricing',
+	// 	name: 'textConfirmPricing',
+	// 	type: 'boolean',
+	// 	default: false,
+	// 	description:
+	// 		'Whether you have confirmed the pricing for the selected model and resolution (fee = unit price x duration) before running',
+	// 	displayOptions: {
+	// 		show: {
+	// 			resource: ['video'],
+	// 			operation: ['textToVideo'],
+	// 		},
+	// 	},
+	// },
 	{
 		displayName: 'Duration (Seconds)',
 		name: 'textDurationPreview',
