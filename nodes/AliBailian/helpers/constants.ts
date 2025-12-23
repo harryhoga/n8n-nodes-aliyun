@@ -304,12 +304,14 @@ export const ANIMATE_MIX_MODE_OPTIONS: OptionItem[] = [
 	{
 		name: 'Wan-Std Standard Mode | 标准模式',
 		value: 'wan-std',
-		description: 'Balanced mode for most scenarios, trading off quality and generation speed. | 通用模式,兼顾画质与生成速度。',
+		description:
+			'Balanced mode for most scenarios, trading off quality and generation speed. | 通用模式,兼顾画质与生成速度。',
 	},
 	{
 		name: 'Wan-Pro Professional Mode | 专业模式',
 		value: 'wan-pro',
-		description: 'Enhanced mode that prioritises detail and stylistic consistency. | 更注重细节与风格一致性的高质量模式。',
+		description:
+			'Enhanced mode that prioritises detail and stylistic consistency. | 更注重细节与风格一致性的高质量模式。',
 	},
 ];
 
@@ -317,12 +319,14 @@ export const ANIMATE_MOVE_MODE_OPTIONS: OptionItem[] = [
 	{
 		name: 'Wan-Std Standard Mode | 标准模式',
 		value: 'wan-std',
-		description: 'Generates results quickly while maintaining balanced quality. | 生成速度更快,适合日常动作复刻。',
+		description:
+			'Generates results quickly while maintaining balanced quality. | 生成速度更快,适合日常动作复刻。',
 	},
 	{
 		name: 'Wan-Pro Professional Mode | 专业模式',
 		value: 'wan-pro',
-		description: 'Produces higher fidelity outputs for production-ready motion transfer. | 注重细节的高质量模式,适合正式输出。',
+		description:
+			'Produces higher fidelity outputs for production-ready motion transfer. | 注重细节的高质量模式,适合正式输出。',
 	},
 ];
 
@@ -438,7 +442,22 @@ export interface DurationOption {
 	value: number;
 }
 
+const WAN26_VIDEO_SIZE_OPTIONS: SizeOption[] = [
+	{ name: '720P · 1280x720 (16:9)', value: '1280*720' },
+	{ name: '720P · 720x1280 (9:16)', value: '720*1280' },
+	{ name: '720P · 960x960 (1:1)', value: '960*960' },
+	{ name: '720P · 1088x832 (4:3)', value: '1088*832' },
+	{ name: '720P · 832x1088 (3:4)', value: '832*1088' },
+	{ name: '1080P · 1920x1080 (16:9)', value: '1920*1080' },
+	{ name: '1080P · 1080x1920 (9:16)', value: '1080*1920' },
+	{ name: '1080P · 1440x1440 (1:1)', value: '1440*1440' },
+	{ name: '1080P · 1632x1248 (4:3)', value: '1632*1248' },
+	{ name: '1080P · 1248x1632 (3:4)', value: '1248*1632' },
+];
+
 export const TEXT_TO_VIDEO_SIZE_OPTIONS: Record<string, SizeOption[]> = {
+	'wan2.6-t2v': WAN26_VIDEO_SIZE_OPTIONS,
+	'wan2.6-r2v': WAN26_VIDEO_SIZE_OPTIONS,
 	'wan2.5-t2v-preview': [
 		{ name: '480P · 832×480 (16:9)', value: '832*480' },
 		{ name: '480P · 480×832 (9:16)', value: '480*832' },
@@ -484,6 +503,8 @@ export const TEXT_TO_VIDEO_SIZE_OPTIONS: Record<string, SizeOption[]> = {
 };
 
 export const TEXT_TO_VIDEO_SIZE_DEFAULTS: Record<string, string> = {
+	'wan2.6-t2v': '1920*1080',
+	'wan2.6-r2v': '1920*1080',
 	'wan2.5-t2v-preview': '1920*1080',
 	'wan2.2-t2v-plus': '1920*1080',
 	'wanx2.1-t2v-turbo': '1280*720',
@@ -491,6 +512,14 @@ export const TEXT_TO_VIDEO_SIZE_DEFAULTS: Record<string, string> = {
 };
 
 export const TEXT_TO_VIDEO_SIZE_FALLBACKS: Record<string, string[]> = {
+	'wan2.6-t2v': [
+		'textSize',
+		'textResolutionPreview',
+		'textResolutionPlus',
+		'textResolutionTurbo',
+		'textResolutionPro',
+	],
+	'wan2.6-r2v': ['referenceSize'],
 	'wan2.5-t2v-preview': [
 		'textSize',
 		'textResolutionPreview',
@@ -558,6 +587,10 @@ export function listAllowedSizesForModel(model: string): string {
 }
 
 export const FIRST_FRAME_RESOLUTION_OPTIONS: Record<string, SizeOption[]> = {
+	'wan2.6-i2v': [
+		{ name: '1080P', value: '1080P' },
+		{ name: '720P', value: '720P' },
+	],
 	'wan2.5-i2v-preview': [
 		{ name: '1080P', value: '1080P' },
 		{ name: '720P', value: '720P' },
@@ -580,6 +613,7 @@ export const FIRST_FRAME_RESOLUTION_OPTIONS: Record<string, SizeOption[]> = {
 };
 
 export const FIRST_FRAME_RESOLUTION_DEFAULTS: Record<string, string> = {
+	'wan2.6-i2v': '1080P',
 	'wan2.5-i2v-preview': '1080P',
 	'wan2.2-i2v-flash': '720P',
 	'wan2.2-i2v-plus': '1080P',
@@ -598,6 +632,11 @@ export const FIRST_FRAME_RESOLUTION_ALLOWED: Record<string, Set<string>> = Objec
 );
 
 export const FIRST_FRAME_DURATION_OPTIONS: Record<string, DurationOption[]> = {
+	'wan2.6-i2v': [
+		{ name: '5 Seconds', value: 5 },
+		{ name: '10 Seconds', value: 10 },
+		{ name: '15 Seconds', value: 15 },
+	],
 	'wan2.5-i2v-preview': [
 		{ name: '5 Seconds', value: 5 },
 		{ name: '10 Seconds', value: 10 },
@@ -613,6 +652,7 @@ export const FIRST_FRAME_DURATION_OPTIONS: Record<string, DurationOption[]> = {
 };
 
 export const FIRST_FRAME_DURATION_DEFAULTS: Record<string, number> = {
+	'wan2.6-i2v': 5,
 	'wan2.5-i2v-preview': 5,
 	'wan2.2-i2v-flash': 5,
 	'wan2.2-i2v-plus': 5,

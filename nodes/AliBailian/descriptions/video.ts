@@ -49,6 +49,13 @@ export const videoOperations: INodeProperties[] = [
 				description: 'Animate a single keyframe into a video | 让单张关键帧图像生成连贯视频',
 			},
 			{
+				name: 'Reference to Video | 参考生视频(wan2.6)',
+				value: 'referenceToVideo',
+				action: 'Generate a video with reference clips | 参考视频生成',
+				description:
+					'Wan 2.6 Reference-to-Video uses reference video clips plus text to generate a new video | 通义万相 2.6 参考生视频: 结合参考视频与提示词生成新视频',
+			},
+			{
 				name: 'Text to Video | 文生视频',
 				value: 'textToVideo',
 				action: 'Generate a video from text | 文本生成视频',
@@ -58,13 +65,15 @@ export const videoOperations: INodeProperties[] = [
 				name: 'Video Editing & Effects | 视频编辑与特效',
 				value: 'videoEditing',
 				action: 'Apply video editing | 应用视频编辑',
-				description: 'Apply Aliyun Bailian editing capabilities to existing footage | 对现有素材应用通义万相提供的编辑能力',
+				description:
+					'Apply Aliyun Bailian editing capabilities to existing footage | 对现有素材应用通义万相提供的编辑能力',
 			},
 			{
 				name: 'Video Retalk (Lip Sync) | VideoRetalk 口型复刻',
 				value: 'videoRetalk',
 				action: 'Generate lip synced talking video | 生成口型同步视频',
-				description: 'Replace lip movements using VideoRetalk with provided video and audio | 使用 VideoRetalk 将音频口型同步到目标视频',
+				description:
+					'Replace lip movements using VideoRetalk with provided video and audio | 使用 VideoRetalk 将音频口型同步到目标视频',
 			},
 		],
 		default: 'textToVideo',
@@ -83,6 +92,10 @@ export const videoFields: INodeProperties[] = [
 		name: 'textModel',
 		type: 'options',
 		options: [
+			{
+				name: 'Wan 2.6 Text-to-Video',
+				value: 'wan2.6-t2v',
+			},
 			{
 				name: 'Wanx2.5 Text-to-Video Preview',
 				value: 'wan2.5-t2v-preview',
@@ -116,7 +129,8 @@ export const videoFields: INodeProperties[] = [
 		},
 		placeholder: 'A cute cat sitting on a sofa | 一只可爱的猫坐在沙发上',
 		default: 'A cute cat sitting on a sofa | 一只可爱的猫坐在沙发上',
-		description: 'Detailed natural-language prompt that drives the generation | 详细描述要生成的内容',
+		description:
+			'Detailed natural-language prompt that drives the generation | 详细描述要生成的内容',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -133,7 +147,8 @@ export const videoFields: INodeProperties[] = [
 		},
 		placeholder: 'blurry, low quality | 模糊、低质量',
 		default: 'blurry, low quality | 模糊、低质量',
-		description: 'Optional instructions describing what to avoid in the clip | 可选,列出需要避免的内容',
+		description:
+			'Optional instructions describing what to avoid in the clip | 可选,列出需要避免的内容',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -196,6 +211,35 @@ export const videoFields: INodeProperties[] = [
 				resource: ['video'],
 				operation: ['textToVideo'],
 				textModel: ['wan2.5-t2v-preview'],
+			},
+		},
+	},
+	{
+		displayName: 'Duration (Seconds)',
+		name: 'textDuration26',
+		type: 'options',
+		options: [
+			{
+				name: '5',
+				value: 5,
+			},
+			{
+				name: '10',
+				value: 10,
+			},
+			{
+				name: '15',
+				value: 15,
+			},
+		],
+		default: 5,
+		required: true,
+		description: 'Requested clip length supported by the selected model',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['textToVideo'],
+				textModel: ['wan2.6-t2v'],
 			},
 		},
 	},
@@ -276,6 +320,25 @@ export const videoFields: INodeProperties[] = [
 		},
 	},
 	{
+		displayName: 'Shot Type | 镜头模式',
+		name: 'textShotType',
+		type: 'options',
+		options: [
+			{ name: 'Single Shot | 单镜头', value: 'single' },
+			{ name: 'Multi Shot | 多镜头', value: 'multi' },
+		],
+		default: 'single',
+		description:
+			'Multi-shot is only effective when Auto Enhance Prompt is enabled (wan2.6) | 多镜头仅在开启提示词优化时生效(wan2.6)',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['textToVideo'],
+				textModel: ['wan2.6-t2v'],
+			},
+		},
+	},
+	{
 		displayName: 'Generate Audio',
 		name: 'textAudio',
 		type: 'boolean',
@@ -285,7 +348,7 @@ export const videoFields: INodeProperties[] = [
 			show: {
 				resource: ['video'],
 				operation: ['textToVideo'],
-				textModel: ['wan2.5-t2v-preview'],
+				textModel: ['wan2.5-t2v-preview', 'wan2.6-t2v'],
 			},
 		},
 	},
@@ -294,12 +357,12 @@ export const videoFields: INodeProperties[] = [
 		name: 'textAudioUrl',
 		type: 'string',
 		default: '',
-		description: 'Public URL to a background audio track. Only supported by wan2.5 preview.',
+		description: 'Public URL to a background audio track. Supported by wan2.5 preview and wan2.6.',
 		displayOptions: {
 			show: {
 				resource: ['video'],
 				operation: ['textToVideo'],
-				textModel: ['wan2.5-t2v-preview'],
+				textModel: ['wan2.5-t2v-preview', 'wan2.6-t2v'],
 			},
 		},
 	},
@@ -376,6 +439,10 @@ export const videoFields: INodeProperties[] = [
 		name: 'firstFrameModel',
 		type: 'options',
 		options: [
+			{
+				name: 'Wan 2.6 Image-to-Video',
+				value: 'wan2.6-i2v',
+			},
 			{
 				name: 'Wan2.1 Image-to-Video Plus',
 				value: 'wanx2.1-i2v-plus',
@@ -478,12 +545,12 @@ export const videoFields: INodeProperties[] = [
 		name: 'firstFrameAudioUrl',
 		type: 'string',
 		default: '',
-		description: 'Custom soundtrack URL. wan2.5 preview only.',
+		description: 'Custom soundtrack URL. Supported by wan2.5 preview and wan2.6.',
 		displayOptions: {
 			show: {
 				resource: ['video'],
 				operation: ['firstFrameToVideo'],
-				firstFrameModel: ['wan2.5-i2v-preview'],
+				firstFrameModel: ['wan2.5-i2v-preview', 'wan2.6-i2v'],
 			},
 		},
 	},
@@ -540,16 +607,212 @@ export const videoFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Generate Audio',
-		name: 'firstFrameAudio',
-		type: 'boolean',
-		default: true,
-		description: 'Whether automatic vocalisation is enabled when supported (wan2.5 preview)',
+		displayName: 'Shot Type | 镜头模式',
+		name: 'firstFrameShotType',
+		type: 'options',
+		options: [
+			{ name: 'Single Shot | 单镜头', value: 'single' },
+			{ name: 'Multi Shot | 多镜头', value: 'multi' },
+		],
+		default: 'single',
+		description:
+			'Multi-shot is only effective when Auto Enhance Prompt is enabled (wan2.6) | 多镜头仅在开启提示词优化时生效(wan2.6)',
 		displayOptions: {
 			show: {
 				resource: ['video'],
 				operation: ['firstFrameToVideo'],
-				firstFrameModel: ['wan2.5-i2v-preview'],
+				firstFrameModel: ['wan2.6-i2v'],
+			},
+		},
+	},
+	{
+		displayName: 'Generate Audio',
+		name: 'firstFrameAudio',
+		type: 'boolean',
+		default: true,
+		description:
+			'Whether automatic vocalisation is enabled when supported (wan2.5 preview, wan2.6)',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['firstFrameToVideo'],
+				firstFrameModel: ['wan2.5-i2v-preview', 'wan2.6-i2v'],
+			},
+		},
+	},
+	/*****************referenceToVideo*****************/
+	{
+		displayName: 'Model',
+		name: 'referenceModel',
+		type: 'options',
+		options: [
+			{
+				name: 'Wan 2.6 Reference-to-Video',
+				value: 'wan2.6-r2v',
+			},
+		],
+		default: 'wan2.6-r2v',
+		required: true,
+		description: 'Select the reference-to-video model (wan2.6 only) | 参考生视频模型(wan2.6)',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['referenceToVideo'],
+			},
+		},
+	},
+	{
+		displayName: 'Reference Video URLs | 参考视频 URL(1-3 个)',
+		name: 'referenceVideoUrls',
+		type: 'string',
+		required: true,
+		typeOptions: {
+			rows: 4,
+		},
+		default: '',
+		placeholder: 'https://example.com/ref1.mp4\\nhttps://example.com/ref2.mp4',
+		description:
+			'One to three HTTP(S) video URLs, one per line | 参考视频地址(1-3 个),每行一个 URL',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['referenceToVideo'],
+			},
+		},
+	},
+	{
+		displayName: 'Prompt | 文本提示词',
+		name: 'referencePrompt',
+		type: 'string',
+		required: true,
+		typeOptions: {
+			rows: 6,
+		},
+		default: '',
+		placeholder: 'A cinematic tracking shot in a neon city | 霓虹城市中的电影级跟拍镜头',
+		description: 'Text prompt that guides the generation | 文本提示词,用于引导生成',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['referenceToVideo'],
+			},
+		},
+	},
+	{
+		displayName: 'Negative Prompt | 反向提示词',
+		name: 'referenceNegativePrompt',
+		type: 'string',
+		typeOptions: {
+			rows: 4,
+		},
+		default: '',
+		placeholder: 'blurry, low quality | 模糊、低质量',
+		description:
+			'Optional instructions describing what to avoid in the clip | 可选,列出需要避免的内容',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['referenceToVideo'],
+			},
+		},
+	},
+	{
+		displayName: 'Size Name or ID',
+		name: 'referenceSize',
+		type: 'options',
+		default: '',
+		description:
+			'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+		hint: 'Output video resolution in width*height format | 输出分辨率(宽*高)',
+		typeOptions: {
+			loadOptionsDependsOn: ['referenceModel'],
+			loadOptionsMethod: 'getReferenceToVideoSizes',
+		},
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['referenceToVideo'],
+			},
+		},
+	},
+	{
+		displayName: 'Duration (Seconds)',
+		name: 'referenceDuration',
+		type: 'options',
+		options: [
+			{ name: '5', value: 5 },
+			{ name: '10', value: 10 },
+		],
+		default: 5,
+		required: true,
+		description: 'Requested clip length supported by the selected model',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['referenceToVideo'],
+			},
+		},
+	},
+	{
+		displayName: 'Shot Type | 镜头模式',
+		name: 'referenceShotType',
+		type: 'options',
+		options: [
+			{ name: 'Single Shot | 单镜头', value: 'single' },
+			{ name: 'Multi Shot | 多镜头', value: 'multi' },
+		],
+		default: 'single',
+		description: 'Select single/multi shot mode (wan2.6) | 选择单镜头/多镜头(wan2.6)',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['referenceToVideo'],
+			},
+		},
+	},
+	{
+		displayName: 'Generate Audio',
+		name: 'referenceAudio',
+		type: 'boolean',
+		default: true,
+		description: 'Whether the model will generate audio when supported | 是否生成音频(模型支持时)',
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['referenceToVideo'],
+			},
+		},
+	},
+	{
+		displayName: 'Advanced Options | 高级选项',
+		name: 'referenceAdvancedOptions',
+		placeholder: 'Add Option',
+		type: 'collection',
+		default: {},
+		options: [
+			{
+				displayName: 'Embed Watermark',
+				name: 'referenceWatermark',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to add the AI watermark to the lower-right corner',
+			},
+			{
+				displayName: 'Seed',
+				name: 'referenceSeed',
+				type: 'number',
+				default: 0,
+				typeOptions: {
+					minValue: 0,
+					maxValue: 2147483647,
+				},
+				description: 'Optional deterministic seed. Leave at 0 to randomize.',
+			},
+		],
+		displayOptions: {
+			show: {
+				resource: ['video'],
+				operation: ['referenceToVideo'],
 			},
 		},
 	},
@@ -1191,9 +1454,10 @@ export const videoFields: INodeProperties[] = [
 		name: 'emojiImageUrl',
 		type: 'string',
 		required: true,
-	default: '',
-	placeholder: 'https://example.com/avatar.png',
-		description: 'Public URL of the portrait image used for emoji animation (requires Emoji detection first) | 用于生成表情包的视频人像图片地址(需先通过 Emoji 图像检测)',
+		default: '',
+		placeholder: 'https://example.com/avatar.png',
+		description:
+			'Public URL of the portrait image used for emoji animation (requires Emoji detection first) | 用于生成表情包的视频人像图片地址(需先通过 Emoji 图像检测)',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1208,7 +1472,8 @@ export const videoFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'emoji_zz_heart_love_1',
-		description: 'Template driven_id as documented in the official list. Reference: https://help.aliyun.com/zh/model-studio/emoji-api. | 表情模板 driven_id,可在官方模板列表查询,参阅文档 https://help.aliyun.com/zh/model-studio/emoji-api。',
+		description:
+			'Template driven_id as documented in the official list. Reference: https://help.aliyun.com/zh/model-studio/emoji-api. | 表情模板 driven_id,可在官方模板列表查询,参阅文档 https://help.aliyun.com/zh/model-studio/emoji-api。',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1221,7 +1486,8 @@ export const videoFields: INodeProperties[] = [
 		name: 'emojiDetectionRatio',
 		type: 'string',
 		default: '1:1',
-		description: 'Ratio parameter forwarded to the Emoji detection API. Only 1:1 is supported at the moment | 传递给 Emoji 图像检测的 ratio 参数,目前仅支持 1:1',
+		description:
+			'Ratio parameter forwarded to the Emoji detection API. Only 1:1 is supported at the moment | 传递给 Emoji 图像检测的 ratio 参数,目前仅支持 1:1',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1244,7 +1510,8 @@ export const videoFields: INodeProperties[] = [
 				typeOptions: {
 					alwaysOpenEditWindow: true,
 				},
-				description: 'Optional override for the detected face bounding box, formatted as [x1, y1, x2, y2] | 可选,用 [x1, y1, x2, y2] 覆盖检测到的人脸框',
+				description:
+					'Optional override for the detected face bounding box, formatted as [x1, y1, x2, y2] | 可选,用 [x1, y1, x2, y2] 覆盖检测到的人脸框',
 			},
 			{
 				displayName: 'Expression Bounding Box Override (JSON Array)',
@@ -1254,7 +1521,8 @@ export const videoFields: INodeProperties[] = [
 				typeOptions: {
 					alwaysOpenEditWindow: true,
 				},
-				description: 'Optional override for the detected expression region, formatted as [x1, y1, x2, y2] | 可选,用 [x1, y1, x2, y2] 覆盖检测到的表情区域',
+				description:
+					'Optional override for the detected expression region, formatted as [x1, y1, x2, y2] | 可选,用 [x1, y1, x2, y2] 覆盖检测到的表情区域',
 			},
 			{
 				displayName: 'Include Detection Debug Output',
@@ -1294,7 +1562,8 @@ export const videoFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'https://example.com/source.mp4',
-		description: 'Provide the source video URL (mp4/avi/mov ≤ 300 MB, duration ≤ 20 seconds) | 输入待替换口型的视频公网地址(mp4/avi/mov ≤ 300 MB,时长 ≤ 20 秒)',
+		description:
+			'Provide the source video URL (mp4/avi/mov ≤ 300 MB, duration ≤ 20 seconds) | 输入待替换口型的视频公网地址(mp4/avi/mov ≤ 300 MB,时长 ≤ 20 秒)',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1309,7 +1578,8 @@ export const videoFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'https://example.com/source.wav',
-		description: 'Provide the speech audio URL (wav/mp3/aac ≤ 30 MB, duration ≤ 20 seconds) | 输入驱动口型的音频公网地址(wav/mp3/aac ≤ 30 MB,时长 ≤ 20 秒)',
+		description:
+			'Provide the speech audio URL (wav/mp3/aac ≤ 30 MB, duration ≤ 20 seconds) | 输入驱动口型的音频公网地址(wav/mp3/aac ≤ 30 MB,时长 ≤ 20 秒)',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1323,7 +1593,8 @@ export const videoFields: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		placeholder: 'https://example.com/reference.jpg',
-		description: 'Optional face reference image URL to lock onto a specific person | 可选的人物参考图 URL,用于锁定目标人脸',
+		description:
+			'Optional face reference image URL to lock onto a specific person | 可选的人物参考图 URL,用于锁定目标人脸',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1337,7 +1608,8 @@ export const videoFields: INodeProperties[] = [
 		type: 'string',
 		default: DEFAULT_ANIMATE_MOVE_MODEL,
 		required: true,
-		description: 'Animate Move model identifier. Defaults to wan2.2-animate-move | Animate Move 模型 ID,默认 wan2.2-animate-move',
+		description:
+			'Animate Move model identifier. Defaults to wan2.2-animate-move | Animate Move 模型 ID,默认 wan2.2-animate-move',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1352,7 +1624,8 @@ export const videoFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'https://example.com/portrait.png',
-		description: 'Provide the portrait image URL to be animated (JPG/PNG ≥ 512×512) | 提供待动画化的人像图片地址(JPG/PNG ≥ 512×512)',
+		description:
+			'Provide the portrait image URL to be animated (JPG/PNG ≥ 512×512) | 提供待动画化的人像图片地址(JPG/PNG ≥ 512×512)',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1367,7 +1640,8 @@ export const videoFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'https://example.com/motion.mp4',
-		description: 'Motion reference video URL (mp4/mov ≤ 300 MB, duration ≤ 20 seconds) | 动作驱动视频地址(mp4/mov ≤ 300 MB,时长 ≤ 20 秒)',
+		description:
+			'Motion reference video URL (mp4/mov ≤ 300 MB, duration ≤ 20 seconds) | 动作驱动视频地址(mp4/mov ≤ 300 MB,时长 ≤ 20 秒)',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1381,7 +1655,8 @@ export const videoFields: INodeProperties[] = [
 		type: 'options',
 		options: ANIMATE_MOVE_MODE_OPTIONS,
 		default: 'wan-std',
-		description: 'Choose the generation mode (standard is faster, professional prioritises quality) | 选择生成模式：标准模式速度更快,专业模式画质更佳',
+		description:
+			'Choose the generation mode (standard is faster, professional prioritises quality) | 选择生成模式：标准模式速度更快,专业模式画质更佳',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1394,7 +1669,8 @@ export const videoFields: INodeProperties[] = [
 		name: 'animateMoveCheckImage',
 		type: 'boolean',
 		default: true,
-		description: 'Whether to run server-side portrait quality checks before submission | 提交前是否执行服务端人像质量检测',
+		description:
+			'Whether to run server-side portrait quality checks before submission | 提交前是否执行服务端人像质量检测',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1408,7 +1684,8 @@ export const videoFields: INodeProperties[] = [
 		type: 'string',
 		default: DEFAULT_ANIMATE_MIX_MODEL,
 		required: true,
-		description: 'Animate Mix model identifier. Defaults to wan2.2-animate-mix | Animate Mix 模型 ID,默认 wan2.2-animate-mix',
+		description:
+			'Animate Mix model identifier. Defaults to wan2.2-animate-mix | Animate Mix 模型 ID,默认 wan2.2-animate-mix',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1423,7 +1700,8 @@ export const videoFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'https://example.com/background.mp4',
-		description: 'Provide the background video URL (mp4/mov ≤ 300 MB, duration ≤ 20 seconds) | 输入需要换人的原始视频公网地址(mp4/mov ≤ 300 MB,时长 ≤ 20 秒)',
+		description:
+			'Provide the background video URL (mp4/mov ≤ 300 MB, duration ≤ 20 seconds) | 输入需要换人的原始视频公网地址(mp4/mov ≤ 300 MB,时长 ≤ 20 秒)',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1438,7 +1716,8 @@ export const videoFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'https://example.com/portrait.png',
-		description: 'Provide the portrait image URL to blend into the video (JPG/PNG ≥ 512×512) | 提供替换人像的图片公网地址(JPG/PNG ≥ 512×512)',
+		description:
+			'Provide the portrait image URL to blend into the video (JPG/PNG ≥ 512×512) | 提供替换人像的图片公网地址(JPG/PNG ≥ 512×512)',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1452,7 +1731,8 @@ export const videoFields: INodeProperties[] = [
 		type: 'options',
 		options: ANIMATE_MIX_MODE_OPTIONS,
 		default: 'wan-std',
-		description: 'Choose the generation mode (standard prioritises speed, professional prioritises quality) | 选择生成模式：标准模式速度更快,专业模式画质更佳',
+		description:
+			'Choose the generation mode (standard prioritises speed, professional prioritises quality) | 选择生成模式：标准模式速度更快,专业模式画质更佳',
 		displayOptions: {
 			show: {
 				resource: ['video'],
@@ -1465,7 +1745,8 @@ export const videoFields: INodeProperties[] = [
 		name: 'animateMixCheckImage',
 		type: 'boolean',
 		default: true,
-		description: 'Whether to run server-side portrait quality checks before submission | 提交前是否执行服务端人像质量检测',
+		description:
+			'Whether to run server-side portrait quality checks before submission | 提交前是否执行服务端人像质量检测',
 		displayOptions: {
 			show: {
 				resource: ['video'],

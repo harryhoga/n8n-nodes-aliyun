@@ -20,9 +20,10 @@
 
 ### 阿里云百炼节点 (Aliyun Bailian)
 #### 视频操作
-- **文生视频** - 根据文本提示词生成视频 (模型: wan2.5-t2v-preview, wan2.2-t2v-plus, wanx2.1-t2v-turbo, wanx2.1-t2v-plus) 
-- **图生视频(首帧)** - 从单张关键帧图像生成连贯视频
+- **文生视频** - 根据文本提示词生成视频 (模型: wan2.6-t2v, wan2.5-t2v-preview, wan2.2-t2v-plus, wanx2.1-t2v-turbo, wanx2.1-t2v-plus)
+- **图生视频(首帧)** - 从单张关键帧图像生成连贯视频 (模型: wan2.6-i2v, wan2.5-i2v-preview 等)
 - **图生视频(首尾帧)** - 将首尾关键帧补间生成完整视频
+- **参考生视频** - 结合参考视频与提示词生成新视频 (模型: wan2.6-r2v)
 - **视频换人** - 通义万相 Animate Mix 模型，可将目标人像替换到背景视频中 (模型: wan2.2-animate-mix)
 - **图生动作** - 通义万相 Animate Move 模型，利用驱动视频让静态人像动起来 (模型: wan2.2-animate-move)
 - **Emoji 视频生成** - 根据人像图片与模板生成动效表情包视频 (模型: emoji-v1)

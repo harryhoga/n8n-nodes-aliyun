@@ -18,6 +18,12 @@ export const VIDEO_ENDPOINTS: Record<AliBailianVideoOperation, EndpointConfig> =
 		requiresAsyncHeader: true,
 		expectsTask: true,
 	},
+	referenceToVideo: {
+		method: 'POST',
+		path: '/services/aigc/video-generation/video-synthesis',
+		requiresAsyncHeader: true,
+		expectsTask: true,
+	},
 	firstLastFrameToVideo: {
 		method: 'POST',
 		path: '/services/aigc/image2video/video-synthesis',

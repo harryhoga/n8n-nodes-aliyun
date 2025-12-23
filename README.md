@@ -21,9 +21,10 @@ Follow the [n8n community node installation guide](https://docs.n8n.io/integrati
 
 ### Aliyun Bailian Node
 #### Video Operations
-- **Text to Video** - Generate video based on text prompts (wan2.5-t2v-preview, wan2.2-t2v-plus, wanx2.1-t2v-turbo, wanx2.1-t2v-plus) 
-- **Image to Video (First Frame)** - Generate coherent video from a single keyframe image
+- **Text to Video** - Generate video based on text prompts (wan2.6-t2v, wan2.5-t2v-preview, wan2.2-t2v-plus, wanx2.1-t2v-turbo, wanx2.1-t2v-plus)
+- **Image to Video (First Frame)** - Generate coherent video from a single keyframe image (wan2.6-i2v, wan2.5-i2v-preview, etc.)
 - **Image to Video (First & Last Frames)** - Generate complete video by interpolating between first and last keyframes
+- **Reference to Video** - Generate a new video with reference clips + prompt (wan2.6-r2v)
 - **Video Animate Mix** - Tongyi Wanxiang Animate Mix model, allowing target portrait replacement in background videos (wan2.2-animate-mix)
 - **Video Animate Move** - Tongyi Wanxiang Animate Move model, making static portraits move using driving videos (wan2.2-animate-move)
 - **Emoji Video Generation** - Generate animated emoji videos based on portrait images and templates (emoji-v1)

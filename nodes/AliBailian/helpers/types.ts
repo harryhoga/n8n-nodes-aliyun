@@ -5,6 +5,7 @@ export type AliBailianResource = 'video' | 'task' | 'image' | 'audio';
 export type AliBailianVideoOperation =
 	| 'textToVideo'
 	| 'firstFrameToVideo'
+	| 'referenceToVideo'
 	| 'firstLastFrameToVideo'
 	| 'videoEditing'
 	| 'videoRetalk'

@@ -36,6 +36,7 @@ import {
 } from './constants';
 
 const TEXT_TO_VIDEO_DURATION_PARAMS: Record<string, { parameter: string; defaultValue: number }> = {
+	'wan2.6-t2v': { parameter: 'textDuration26', defaultValue: 5 },
 	'wan2.5-t2v-preview': { parameter: 'textDurationPreview', defaultValue: 10 },
 	'wan2.2-t2v-plus': { parameter: 'textDurationPlus', defaultValue: 5 },
 	'wanx2.1-t2v-turbo': { parameter: 'textDurationTurbo', defaultValue: 5 },
@@ -60,6 +61,8 @@ export function buildVideoPayload(
 			return buildTextToVideoPayload(context, itemIndex);
 		case 'firstFrameToVideo':
 			return buildFirstFramePayload(context, itemIndex);
+		case 'referenceToVideo':
+			return buildReferenceToVideoPayload(context, itemIndex);
 		case 'firstLastFrameToVideo':
 			return buildFirstLastFramePayload(context, itemIndex);
 		case 'videoEditing':
@@ -70,7 +73,7 @@ export function buildVideoPayload(
 			return buildVideoAnimateMovePayload(context, itemIndex);
 		case 'videoAnimateMix':
 			return buildVideoAnimateMixPayload(context, itemIndex);
-	case 'emojiVideo':
+		case 'emojiVideo':
 			throw new Error('Emoji 视频生成的 payload 需通过 prepareEmojiVideoRequest 构建。');
 		default:
 			throw new Error(`Unsupported operation: ${operation}`);
@@ -230,7 +233,10 @@ function buildVideoAnimateMovePayload(
 	};
 }
 
-function buildVideoAnimateMixPayload(context: IExecuteFunctions, itemIndex: number): RequestEnvelope {
+function buildVideoAnimateMixPayload(
+	context: IExecuteFunctions,
+	itemIndex: number,
+): RequestEnvelope {
 	const rawModel = getParameter<string>(context, itemIndex, 'animateMixModel', {
 		defaultValue: DEFAULT_ANIMATE_MIX_MODEL,
 	});
@@ -437,7 +443,10 @@ function buildTextToVideoPayload(context: IExecuteFunctions, itemIndex: number):
 
 	const audioUrl = getParameter<string>(context, itemIndex, 'textAudioUrl', { defaultValue: '' });
 	const audio = getParameter<boolean>(context, itemIndex, 'textAudio', { defaultValue: true });
-	const supportsAudio = model === 'wan2.5-t2v-preview';
+	const supportsAudio = model === 'wan2.5-t2v-preview' || model === 'wan2.6-t2v';
+	const shotTypeRaw = getParameter<string | undefined>(context, itemIndex, 'textShotType', {
+		defaultValue: undefined,
+	});
 	const seed = getParameter<number | undefined>(
 		context,
 		itemIndex,
@@ -475,12 +484,161 @@ function buildTextToVideoPayload(context: IExecuteFunctions, itemIndex: number):
 		input.audio_url = audioUrl;
 	}
 
+	if (model === 'wan2.6-t2v') {
+		const shotType =
+			typeof shotTypeRaw === 'string' && shotTypeRaw.trim() !== ''
+				? shotTypeRaw.trim().toLowerCase()
+				: 'single';
+		if (!['single', 'multi'].includes(shotType)) {
+			throw new NodeOperationError(
+				context.getNode(),
+				`shot_type=${shotTypeRaw} 不合法,仅支持 single 或 multi。`,
+				{ itemIndex },
+			);
+		}
+		parameters.shot_type = shotType;
+	}
+
 	if (seed !== undefined && seed !== null) {
 		parameters.seed = seed;
 	}
 
 	// 允许用户自定义 parameters 字段(JSON 覆盖)
 	// Object.assign(parameters, parseJsonParameter(context, 'textParametersJson', itemIndex));
+
+	return {
+		model,
+		input: pruneEmpty(input),
+		parameters: pruneEmpty(parameters),
+	};
+}
+
+function buildReferenceToVideoPayload(
+	context: IExecuteFunctions,
+	itemIndex: number,
+): RequestEnvelope {
+	const model = getParameter<string>(context, itemIndex, 'referenceModel', {
+		defaultValue: 'wan2.6-r2v',
+	});
+	const prompt = getParameter<string>(context, itemIndex, 'referencePrompt');
+	const negativePrompt = getParameter<string>(context, itemIndex, 'referenceNegativePrompt', {
+		defaultValue: '',
+	});
+	const urlsRaw = getParameter<string>(context, itemIndex, 'referenceVideoUrls');
+	const referenceVideoUrls = toStringArray(urlsRaw);
+
+	if (!referenceVideoUrls || referenceVideoUrls.length === 0) {
+		throw new NodeOperationError(
+			context.getNode(),
+			'请至少提供 1 个参考视频 URL(referenceVideoUrls)。',
+			{ itemIndex },
+		);
+	}
+
+	if (referenceVideoUrls.length > 3) {
+		throw new NodeOperationError(
+			context.getNode(),
+			'参考视频最多支持 3 个 URL(referenceVideoUrls)。',
+			{ itemIndex },
+		);
+	}
+
+	const sizeDefault = TEXT_TO_VIDEO_SIZE_DEFAULTS[model];
+	const size = getParameter<string | undefined>(context, itemIndex, 'referenceSize', {
+		defaultValue: undefined,
+	});
+	const sizeNormalized = typeof size === 'string' ? size.trim() : size;
+	const sizeToUse = sizeNormalized && sizeNormalized !== '' ? sizeNormalized : sizeDefault;
+	const allowedSizes = TEXT_TO_VIDEO_ALLOWED_SIZES[model];
+
+	if (!sizeToUse) {
+		const allowedList = listAllowedSizesForModel(model);
+		throw new NodeOperationError(
+			context.getNode(),
+			`模型 ${model} 需要显式设置 size(宽*高),可选值：${allowedList}`,
+			{ itemIndex },
+		);
+	}
+
+	if (allowedSizes && !allowedSizes.has(sizeToUse)) {
+		const allowedList = listAllowedSizesForModel(model);
+		throw new NodeOperationError(
+			context.getNode(),
+			`size=${sizeToUse} 不受模型 ${model} 支持。可选分辨率：${allowedList}`,
+			{ itemIndex },
+		);
+	}
+
+	const duration = getParameter<number>(context, itemIndex, 'referenceDuration', {
+		defaultValue: 5,
+	});
+
+	if (![5, 10].includes(duration)) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`duration=${duration} 不受模型 ${model} 支持,仅支持 5 或 10 秒。`,
+			{ itemIndex },
+		);
+	}
+
+	const audio = getParameter<boolean>(context, itemIndex, 'referenceAudio', { defaultValue: true });
+	const shotTypeRaw = getParameter<string>(context, itemIndex, 'referenceShotType', {
+		defaultValue: 'single',
+	});
+	const shotType =
+		typeof shotTypeRaw === 'string' && shotTypeRaw.trim() !== ''
+			? shotTypeRaw.trim().toLowerCase()
+			: 'single';
+	if (!['single', 'multi'].includes(shotType)) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`shot_type=${shotTypeRaw} 不合法,仅支持 single 或 multi。`,
+			{ itemIndex },
+		);
+	}
+
+	const watermark = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'referenceAdvancedOptions.referenceWatermark',
+		{
+			defaultValue: undefined,
+			fallback: ['referenceWatermark'],
+		},
+	);
+	const seed = getParameter<number | undefined>(
+		context,
+		itemIndex,
+		'referenceAdvancedOptions.referenceSeed',
+		{
+			defaultValue: undefined,
+			fallback: ['referenceSeed'],
+		},
+	);
+
+	const input: IDataObject = {
+		prompt,
+		reference_video_urls: referenceVideoUrls,
+	};
+
+	if (negativePrompt) {
+		input.negative_prompt = negativePrompt;
+	}
+
+	const parameters: IDataObject = {
+		size: sizeToUse,
+		duration,
+		audio,
+		shot_type: shotType,
+	};
+
+	if (watermark !== undefined) {
+		parameters.watermark = watermark;
+	}
+
+	if (seed !== undefined && seed !== null) {
+		parameters.seed = seed;
+	}
 
 	return {
 		model,
@@ -524,25 +682,26 @@ function buildRecordedTranscriptionPayload(
 	const providedTaskId = getParameter<string>(context, itemIndex, 'recognitionOptions.taskId', {
 		defaultValue: '',
 	});
-	const taskId = (providedTaskId ?? '').trim() || `funasr-${Date.now()}-${itemIndex}-${randomInt(999999)}`;
+	const taskId =
+		(providedTaskId ?? '').trim() || `funasr-${Date.now()}-${itemIndex}-${randomInt(999999)}`;
 
-	const tasks = urlList.map((url) => pruneEmpty<IDataObject>({
-		task_id: taskId,
-		audio_url: url,
-		audio_format: normalizedFormat || undefined,
-	}) ?? {});
+	const tasks = urlList.map(
+		(url) =>
+			pruneEmpty<IDataObject>({
+				task_id: taskId,
+				audio_url: url,
+				audio_format: normalizedFormat || undefined,
+			}) ?? {},
+	);
 
 	const input: IDataObject = {
 		file_urls: urlList,
 		tasks,
 	};
 
-	const vocabularyId = getParameter<string>(
-		context,
-		itemIndex,
-		'recognitionOptions.vocabularyId',
-		{ defaultValue: '' },
-	);
+	const vocabularyId = getParameter<string>(context, itemIndex, 'recognitionOptions.vocabularyId', {
+		defaultValue: '',
+	});
 	const channelIdsRaw = getParameter<string>(context, itemIndex, 'recognitionOptions.channelIds', {
 		defaultValue: '',
 	});
@@ -562,11 +721,11 @@ function buildRecordedTranscriptionPayload(
 		defaultValue: 0,
 	});
 
-		const inputOverrides = parseJsonParameter(
-			context,
-			'recognitionOptions.inputOverridesJson',
-			itemIndex,
-		);
+	const inputOverrides = parseJsonParameter(
+		context,
+		'recognitionOptions.inputOverridesJson',
+		itemIndex,
+	);
 	const parametersOverrides = parseJsonParameter(
 		context,
 		'recognitionOptions.parametersJson',
@@ -711,7 +870,10 @@ function buildFirstFramePayload(context: IExecuteFunctions, itemIndex: number): 
 	const audioUrl = getParameter<string>(context, itemIndex, 'firstFrameAudioUrl', {
 		defaultValue: '',
 	});
-	const supportsAudio = model === 'wan2.5-i2v-preview';
+	const supportsAudio = model === 'wan2.5-i2v-preview' || model === 'wan2.6-i2v';
+	const shotTypeRaw = getParameter<string | undefined>(context, itemIndex, 'firstFrameShotType', {
+		defaultValue: undefined,
+	});
 	const seed = getParameter<number | undefined>(
 		context,
 		itemIndex,
@@ -753,6 +915,22 @@ function buildFirstFramePayload(context: IExecuteFunctions, itemIndex: number): 
 	if (supportsAudio && audioUrl) {
 		input.audio_url = audioUrl;
 	}
+
+	if (model === 'wan2.6-i2v') {
+		const shotType =
+			typeof shotTypeRaw === 'string' && shotTypeRaw.trim() !== ''
+				? shotTypeRaw.trim().toLowerCase()
+				: 'single';
+		if (!['single', 'multi'].includes(shotType)) {
+			throw new NodeOperationError(
+				context.getNode(),
+				`shot_type=${shotTypeRaw} 不合法,仅支持 single 或 multi。`,
+				{ itemIndex },
+			);
+		}
+		parameters.shot_type = shotType;
+	}
+
 	if (seed !== undefined && seed !== null) {
 		parameters.seed = seed;
 	}

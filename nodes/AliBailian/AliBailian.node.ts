@@ -102,6 +102,27 @@ export class AliBailian implements INodeType {
 
 				return options.map((option) => ({ name: option.name, value: option.value }));
 			},
+			async getReferenceToVideoSizes(this: ILoadOptionsFunctions) {
+				const model = (this.getCurrentNodeParameter('referenceModel') as string) ?? '';
+				const options = TEXT_TO_VIDEO_SIZE_OPTIONS[model];
+
+				if (!options) {
+					const unique = new Map<string, string>();
+					for (const modelOptions of Object.values(TEXT_TO_VIDEO_SIZE_OPTIONS)) {
+						for (const option of modelOptions) {
+							if (!unique.has(option.value)) {
+								unique.set(option.value, option.name);
+							}
+						}
+					}
+					return Array.from(unique.entries()).map(([value, name]) => ({
+						name: `${name} (${value})`,
+						value,
+					}));
+				}
+
+				return options.map((option) => ({ name: option.name, value: option.value }));
+			},
 			async getFirstFrameResolutions(this: ILoadOptionsFunctions) {
 				const model = (this.getCurrentNodeParameter('firstFrameModel') as string) ?? '';
 				const options = FIRST_FRAME_RESOLUTION_OPTIONS[model];
@@ -315,12 +336,9 @@ async function handleAudioOperation(
 	const endpointConfig = { ...endpoint };
 
 	if (operation === 'recordedTranscription') {
-		const overridePath = getParameter<string>(
-			context,
-			itemIndex,
-			'recognitionEndpointOverride',
-			{ defaultValue: '' },
-		);
+		const overridePath = getParameter<string>(context, itemIndex, 'recognitionEndpointOverride', {
+			defaultValue: '',
+		});
 		if (overridePath && overridePath.trim() !== '') {
 			endpointConfig.path = overridePath.trim();
 		}
@@ -470,70 +488,70 @@ async function handleVideoOperation(
 	itemIndex: number,
 	client: AliBailianClient,
 	returnData: INodeExecutionData[],
-	): Promise<void> {
-		const operation = getParameter<AliBailianVideoOperation>(context, itemIndex, 'operation', {
-			fallback: ['taskOperation'],
-		});
-		const endpoint = VIDEO_ENDPOINTS[operation];
-		const continueOnFail = context.continueOnFail();
+): Promise<void> {
+	const operation = getParameter<AliBailianVideoOperation>(context, itemIndex, 'operation', {
+		fallback: ['taskOperation'],
+	});
+	const endpoint = VIDEO_ENDPOINTS[operation];
+	const continueOnFail = context.continueOnFail();
 
-		if (!endpoint) {
-			throw new NodeOperationError(
-				context.getNode(),
-				`Operation ${operation} is not mapped to an endpoint.`,
+	if (!endpoint) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`Operation ${operation} is not mapped to an endpoint.`,
 			{
 				itemIndex,
 			},
 		);
-		}
+	}
 
-		// 构建请求 payload
-		let payload: RequestEnvelope;
-		let payloadForLog: IDataObject;
-		let detectionSummary: IDataObject | undefined;
+	// 构建请求 payload
+	let payload: RequestEnvelope;
+	let payloadForLog: IDataObject;
+	let detectionSummary: IDataObject | undefined;
 
-		if (operation === 'emojiVideo') {
-			try {
-				const emojiPreparation = await prepareEmojiVideoRequest(context, client, itemIndex);
-				payload = emojiPreparation.payload;
-				payloadForLog = cloneData(emojiPreparation.payloadForLog);
-				detectionSummary = {
-					face_bbox: emojiPreparation.faceBBox,
-					ext_bbox: emojiPreparation.extBBox,
-				};
+	if (operation === 'emojiVideo') {
+		try {
+			const emojiPreparation = await prepareEmojiVideoRequest(context, client, itemIndex);
+			payload = emojiPreparation.payload;
+			payloadForLog = cloneData(emojiPreparation.payloadForLog);
+			detectionSummary = {
+				face_bbox: emojiPreparation.faceBBox,
+				ext_bbox: emojiPreparation.extBBox,
+			};
 
-				if (emojiPreparation.includeDetectionDebug) {
-					detectionSummary.request = emojiPreparation.detectionRequest;
-					detectionSummary.response = emojiPreparation.detectionResponse;
-				}
-			} catch (error) {
-				const detectionMeta: RequestMeta = {
-					method: EMOJI_DETECT_ENDPOINT.method,
-					url: client.getResolvedUrl(EMOJI_DETECT_ENDPOINT.path),
-					itemIndex,
-				};
-				const detectionPayload: IDataObject = {
-					stage: 'emojiDetection',
-				};
-
-				if (error instanceof EmojiDetectionError) {
-					detectionPayload.request = cloneData(error.detectionRequest);
-					detectionPayload.response = cloneData(error.detectionResponse);
-					returnData.push({ json: buildErrorObject(error, detectionPayload, detectionMeta) });
-					return;
-				}
-
-				if (continueOnFail) {
-					returnData.push({ json: buildErrorObject(error, detectionPayload, detectionMeta) });
-					return;
-				}
-
-				throw wrapNodeError(context, error, detectionMeta, detectionPayload);
+			if (emojiPreparation.includeDetectionDebug) {
+				detectionSummary.request = emojiPreparation.detectionRequest;
+				detectionSummary.response = emojiPreparation.detectionResponse;
 			}
-		} else {
-			payload = buildVideoPayload(context, operation, itemIndex);
-			payloadForLog = cloneData(payload as unknown as IDataObject);
+		} catch (error) {
+			const detectionMeta: RequestMeta = {
+				method: EMOJI_DETECT_ENDPOINT.method,
+				url: client.getResolvedUrl(EMOJI_DETECT_ENDPOINT.path),
+				itemIndex,
+			};
+			const detectionPayload: IDataObject = {
+				stage: 'emojiDetection',
+			};
+
+			if (error instanceof EmojiDetectionError) {
+				detectionPayload.request = cloneData(error.detectionRequest);
+				detectionPayload.response = cloneData(error.detectionResponse);
+				returnData.push({ json: buildErrorObject(error, detectionPayload, detectionMeta) });
+				return;
+			}
+
+			if (continueOnFail) {
+				returnData.push({ json: buildErrorObject(error, detectionPayload, detectionMeta) });
+				return;
+			}
+
+			throw wrapNodeError(context, error, detectionMeta, detectionPayload);
 		}
+	} else {
+		payload = buildVideoPayload(context, operation, itemIndex);
+		payloadForLog = cloneData(payload as unknown as IDataObject);
+	}
 
 	// 任务轮询配置参数 (task polling settings)
 	const waitForTask = getParameter<boolean>(context, itemIndex, 'waitForTask', {
