@@ -11,6 +11,16 @@ export interface OptionItem {
 
 export const TEXT_TO_IMAGE_MODEL_OPTIONS: OptionItem[] = [
 	{
+		name: 'Wan 2.6 T2I · 文生图 2.6',
+		value: 'wan2.6-t2i',
+		description: '万相 2.6 文生图模型,支持更高的分辨率上限(宽高 768~1440,且为 32 的倍数)。',
+	},
+	{
+		name: 'Z-Image Turbo · 通义-文生图-Z-Image',
+		value: 'z-image-turbo',
+		description: '轻量级文生图模型,快速生图,擅长中英文字渲染,支持多分辨率与宽高比。',
+	},
+	{
 		name: 'Wan 2.5 T2I Preview · 文生图 Preview',
 		value: 'wan2.5-t2i-preview',
 		description: '高画质预览版,支持自适应长宽比和更高像素上限。',
@@ -330,7 +340,66 @@ export const ANIMATE_MOVE_MODE_OPTIONS: OptionItem[] = [
 	},
 ];
 
+export const WAN26_T2I_SIZE_SUGGESTIONS: SizeOption[] = [
+	{ name: '方图 · 1024x1024', value: '1024*1024' },
+	{ name: '方图 · 1280x1280', value: '1280*1280' },
+	{ name: '方图 · 1440x1440', value: '1440*1440' },
+	{ name: '横图 · 1344x768 (16:9)', value: '1344*768' },
+	{ name: '竖图 · 768x1344 (9:16)', value: '768*1344' },
+	{ name: '横图 · 1152x864 (4:3)', value: '1152*864' },
+	{ name: '竖图 · 864x1152 (3:4)', value: '864*1152' },
+	{ name: '宽屏 · 1344x576 (21:9)', value: '1344*576' },
+	{ name: '超宽竖图 · 576x1344 (9:21)', value: '576*1344' },
+];
+
+export const WAN26_IMAGE_SIZE_SUGGESTIONS: SizeOption[] = [
+	{ name: '方图 · 1024x1024', value: '1024*1024' },
+	{ name: '方图 · 1280x1280', value: '1280*1280' },
+	{ name: '横图 · 1152x864 (4:3)', value: '1152*864' },
+	{ name: '竖图 · 864x1152 (3:4)', value: '864*1152' },
+	{ name: '横图 · 1344x768 (16:9)', value: '1344*768' },
+	{ name: '竖图 · 768x1344 (9:16)', value: '768*1344' },
+	{ name: '宽屏 · 1344x576 (21:9)', value: '1344*576' },
+	{ name: '超宽竖图 · 576x1344 (9:21)', value: '576*1344' },
+];
+
 export const TEXT_TO_IMAGE_MODEL_SIZE_OPTIONS: Record<string, SizeOption[]> = {
+	'wan2.6-t2i': WAN26_T2I_SIZE_SUGGESTIONS,
+	'z-image-turbo': [
+		{ name: '推荐 · 1024x1536 (2:3)', value: '1024*1536' },
+		{ name: '1024P · 1024x1024 (1:1)', value: '1024*1024' },
+		{ name: '1024P · 832x1248 (2:3)', value: '832*1248' },
+		{ name: '1024P · 1248x832 (3:2)', value: '1248*832' },
+		{ name: '1024P · 864x1152 (3:4)', value: '864*1152' },
+		{ name: '1024P · 1152x864 (4:3)', value: '1152*864' },
+		{ name: '1024P · 896x1152 (7:9)', value: '896*1152' },
+		{ name: '1024P · 1152x896 (9:7)', value: '1152*896' },
+		{ name: '1024P · 720x1280 (9:16)', value: '720*1280' },
+		{ name: '1024P · 576x1344 (9:21)', value: '576*1344' },
+		{ name: '1024P · 1280x720 (16:9)', value: '1280*720' },
+		{ name: '1024P · 1344x576 (21:9)', value: '1344*576' },
+		{ name: '1280P · 1280x1280 (1:1)', value: '1280*1280' },
+		{ name: '1280P · 1536x1024 (3:2)', value: '1536*1024' },
+		{ name: '1280P · 1104x1472 (3:4)', value: '1104*1472' },
+		{ name: '1280P · 1472x1104 (4:3)', value: '1472*1104' },
+		{ name: '1280P · 1120x1440 (7:9)', value: '1120*1440' },
+		{ name: '1280P · 1440x1120 (9:7)', value: '1440*1120' },
+		{ name: '1280P · 864x1536 (9:16)', value: '864*1536' },
+		{ name: '1280P · 720x1680 (9:21)', value: '720*1680' },
+		{ name: '1280P · 1536x864 (16:9)', value: '1536*864' },
+		{ name: '1280P · 1680x720 (21:9)', value: '1680*720' },
+		{ name: '1536P · 1536x1536 (1:1)', value: '1536*1536' },
+		{ name: '1536P · 1248x1872 (2:3)', value: '1248*1872' },
+		{ name: '1536P · 1872x1248 (3:2)', value: '1872*1248' },
+		{ name: '1536P · 1296x1728 (3:4)', value: '1296*1728' },
+		{ name: '1536P · 1728x1296 (4:3)', value: '1728*1296' },
+		{ name: '1536P · 1344x1728 (7:9)', value: '1344*1728' },
+		{ name: '1536P · 1728x1344 (9:7)', value: '1728*1344' },
+		{ name: '1536P · 1152x2048 (9:16)', value: '1152*2048' },
+		{ name: '1536P · 864x2016 (9:21)', value: '864*2016' },
+		{ name: '1536P · 2048x1152 (16:9)', value: '2048*1152' },
+		{ name: '1536P · 2016x864 (21:9)', value: '2016*864' },
+	],
 	'wan2.5-t2i-preview': [
 		{ name: '方图 · 1280×1280', value: '1280*1280' },
 		{ name: '方图 · 1440×1440', value: '1440*1440' },
@@ -411,6 +480,19 @@ export const TEXT_TO_IMAGE_MODELS_WITH_REFERENCE = [
 	'wanx-v1',
 ];
 
+export const TEXT_TO_IMAGE_MODELS_WITH_COUNT = [
+	'wan2.6-t2i',
+	'wan2.5-t2i-preview',
+	'wan2.2-t2i-flash',
+	'wan2.2-t2i-plus',
+	'wanx2.1-t2i-turbo',
+	'wanx2.1-t2i-plus',
+	'wanx2.0-t2i-turbo',
+	'wanx-v1',
+	'qwen-image',
+	'qwen-image-plus',
+];
+
 export interface SeedRange {
 	min: number;
 	max: number;
@@ -421,6 +503,8 @@ export const DEFAULT_SEED_RANGE: SeedRange = { min: 0, max: 2147483647 };
 export const MIN_NON_ZERO_SEED = 1;
 
 export const TEXT_TO_IMAGE_SEED_RANGE: Record<string, SeedRange> = {
+	'wan2.6-t2i': DEFAULT_SEED_RANGE,
+	'z-image-turbo': DEFAULT_SEED_RANGE,
 	'wan2.5-t2i-preview': DEFAULT_SEED_RANGE,
 	'wan2.2-t2i-flash': DEFAULT_SEED_RANGE,
 	'wan2.2-t2i-plus': DEFAULT_SEED_RANGE,

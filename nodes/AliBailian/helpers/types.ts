@@ -20,6 +20,7 @@ export type AliBailianAudioOperation = 'textToSpeech' | 'recordedTranscription';
 export type AliBailianImageOperation =
 	| 'textToImage'
 	| 'imageToImage'
+	| 'wanImage26'
 	| 'multimodalEdit'
 	| 'imageOutpainting';
 

@@ -75,6 +75,12 @@ export const IMAGE_ENDPOINTS: Record<AliBailianImageOperation, EndpointConfig> =
 		requiresAsyncHeader: true,
 		expectsTask: true,
 	},
+	wanImage26: {
+		method: 'POST',
+		path: '/services/aigc/image-generation/generation',
+		requiresAsyncHeader: true,
+		expectsTask: true,
+	},
 	multimodalEdit: {
 		method: 'POST',
 		path: '/services/aigc/multimodal-generation/generation',

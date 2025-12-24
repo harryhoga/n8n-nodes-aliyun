@@ -43,6 +43,23 @@ const TEXT_TO_VIDEO_DURATION_PARAMS: Record<string, { parameter: string; default
 	'wanx2.1-t2v-plus': { parameter: 'textDurationPro', defaultValue: 5 },
 };
 
+function parseWidthHeightFromSize(sizeRaw: string): { width: number; height: number } | undefined {
+	const normalized = sizeRaw.trim();
+	if (!normalized) return undefined;
+
+	const match = /^(\d+)\s*[*xX×＊]\s*(\d+)$/.exec(normalized);
+	if (!match) return undefined;
+
+	const width = Number(match[1]);
+	const height = Number(match[2]);
+
+	if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+		return undefined;
+	}
+
+	return { width, height };
+}
+
 /**
  * 根据操作类型选择对应的视频 payload 构建器。
  * Routes the current item to the appropriate payload builder based on the video operation.
@@ -90,6 +107,8 @@ export function buildImagePayload(
 			return buildTextToImagePayload(context, itemIndex);
 		case 'imageToImage':
 			return buildImageToImagePayload(context, itemIndex);
+		case 'wanImage26':
+			return buildWanImage26Payload(context, itemIndex);
 		case 'multimodalEdit':
 			return buildMultimodalImageEditPayload(context, itemIndex);
 		case 'imageOutpainting':
@@ -959,6 +978,7 @@ function buildTextToImagePayload(context: IExecuteFunctions, itemIndex: number):
 	});
 	const countRaw = getParameter<number | undefined>(context, itemIndex, 'imageCount', {
 		defaultValue: undefined,
+		fallback: ['imageCountWan26', 'imageCountZImage'],
 	});
 	const promptExtendRaw = getParameter<boolean | undefined>(
 		context,
@@ -1006,12 +1026,21 @@ function buildTextToImagePayload(context: IExecuteFunctions, itemIndex: number):
 	const supportsStyle = TEXT_TO_IMAGE_MODELS_WITH_STYLE.includes(model);
 	const supportsReference = TEXT_TO_IMAGE_MODELS_WITH_REFERENCE.includes(model);
 	const modelSizeOptions = TEXT_TO_IMAGE_MODEL_SIZE_OPTIONS[model];
+	const isZImage = model === 'z-image-turbo';
+	const isWan26T2I = model === 'wan2.6-t2i';
+	const usesMessages = isZImage || isWan26T2I;
 
-	const input: IDataObject = { prompt };
+	const input: IDataObject = usesMessages
+		? {
+				messages: [
+					{
+						role: 'user',
+						content: [{ text: prompt }],
+					},
+				],
+			}
+		: { prompt };
 	const negative = typeof negativePrompt === 'string' ? negativePrompt.trim() : '';
-	if (negative) {
-		input.negative_prompt = negative;
-	}
 
 	const reference = typeof refImageRaw === 'string' ? refImageRaw.trim() : '';
 	if (supportsReference && reference) {
@@ -1019,6 +1048,13 @@ function buildTextToImagePayload(context: IExecuteFunctions, itemIndex: number):
 	}
 
 	const parameters: IDataObject = {};
+	if (negative) {
+		if (usesMessages) {
+			parameters.negative_prompt = negative;
+		} else {
+			input.negative_prompt = negative;
+		}
+	}
 	const style = typeof styleRaw === 'string' ? styleRaw.trim() : '';
 	if (supportsStyle && style) {
 		parameters.style = style;
@@ -1027,10 +1063,59 @@ function buildTextToImagePayload(context: IExecuteFunctions, itemIndex: number):
 	const sizeCandidate = typeof sizeRaw === 'string' ? sizeRaw.trim() : '';
 	const fallbackSize = modelSizeOptions?.[0]?.value;
 	const size = sizeCandidate || fallbackSize;
+	if (model === 'wan2.6-t2i') {
+		const sizeToValidate = size ?? '';
+		const parsedSize = parseWidthHeightFromSize(sizeToValidate);
+		if (!parsedSize) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'wan2.6-t2i 需要设置 size,格式为 宽*高(可用 * / x / ×),例如 1280*1280。',
+				{ itemIndex },
+			);
+		}
+
+		const { width, height } = parsedSize;
+
+		const ratio = width / height;
+		if (ratio < 0.25 || ratio > 4) {
+			throw new NodeOperationError(
+				context.getNode(),
+				`wan2.6-t2i 要求宽高比在 1:4~4:1 范围内,当前 size=${sizeToValidate}。`,
+				{ itemIndex },
+			);
+		}
+
+		const pixels = width * height;
+		const minPixels = 768 * 768;
+		const maxPixels = 1440 * 1440;
+		if (pixels < minPixels || pixels > maxPixels) {
+			throw new NodeOperationError(
+				context.getNode(),
+				`wan2.6-t2i 要求像素总数在 ${minPixels}~${maxPixels} 范围内,当前 size=${sizeToValidate}。`,
+				{ itemIndex },
+			);
+		}
+	}
 	if (size) {
 		parameters.size = size;
 	}
-	const count = ensureNumber(countRaw);
+	let count = ensureNumber(countRaw);
+	if (isZImage && count === undefined) {
+		count = 1;
+	}
+	if (isWan26T2I && count === undefined) {
+		count = 1;
+	}
+	if (isZImage && count !== undefined && count !== 1) {
+		throw new NodeOperationError(context.getNode(), 'z-image-turbo 目前仅支持生成 1 张图片。', {
+			itemIndex,
+		});
+	}
+	if (isWan26T2I && count !== undefined && count !== 1) {
+		throw new NodeOperationError(context.getNode(), 'wan2.6-t2i 目前仅支持生成 1 张图片。', {
+			itemIndex,
+		});
+	}
 	if (count !== undefined) {
 		parameters.n = count;
 	}
@@ -1067,6 +1152,161 @@ function buildTextToImagePayload(context: IExecuteFunctions, itemIndex: number):
 	return {
 		model,
 		input: pruneEmpty(input),
+		parameters: pruneEmpty(parameters),
+	};
+}
+
+function buildWanImage26Payload(context: IExecuteFunctions, itemIndex: number): RequestEnvelope {
+	const model = getParameter<string>(context, itemIndex, 'wanImage26Model', {
+		defaultValue: 'wan2.6-image',
+	});
+	const instruction = getParameter<string>(context, itemIndex, 'wanImage26Instruction').trim();
+	if (!instruction) {
+		throw new NodeOperationError(context.getNode(), '请提供非空指令(wanImage26Instruction)。', {
+			itemIndex,
+		});
+	}
+
+	const enableInterleave = getParameter<boolean>(context, itemIndex, 'wanImage26EnableInterleave', {
+		defaultValue: false,
+	});
+	const imagesRaw = getParameter<string | string[] | undefined>(
+		context,
+		itemIndex,
+		'wanImage26Images',
+		{
+			defaultValue: undefined,
+		},
+	);
+	const images = toStringArray(imagesRaw);
+
+	if (enableInterleave) {
+		if (images && images.length > 1) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'启用图文混排输出(enable_interleave=true)时,输入图片数量需为 0~1 张。',
+				{ itemIndex },
+			);
+		}
+	} else if (!images || images.length < 1 || images.length > 4) {
+		throw new NodeOperationError(
+			context.getNode(),
+			'未启用图文混排输出(enable_interleave=false)时,输入图片数量需为 1~4 张。',
+			{ itemIndex },
+		);
+	}
+
+	const sizeRaw = getParameter<string | undefined>(context, itemIndex, 'wanImage26Size', {
+		defaultValue: '1280*1280',
+	});
+	const size = typeof sizeRaw === 'string' ? sizeRaw.trim() : '';
+	const parsedSize = parseWidthHeightFromSize(size);
+	if (!parsedSize) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`wan2.6-image 的 size 格式应为 宽*高(可用 * / x / ×),例如 1280*1280。当前 size=${sizeRaw}。`,
+			{ itemIndex },
+		);
+	}
+	const { width, height } = parsedSize;
+	const ratio = width / height;
+	if (ratio < 0.25 || ratio > 4) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`wan2.6-image 要求宽高比在 1:4~4:1 范围内,当前 size=${size}。`,
+			{ itemIndex },
+		);
+	}
+	const pixels = width * height;
+	const minPixels = 768 * 768;
+	const maxPixels = 1280 * 1280;
+	if (pixels < minPixels || pixels > maxPixels) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`wan2.6-image 要求像素总数在 ${minPixels}~${maxPixels} 范围内,当前 size=${size}。`,
+			{ itemIndex },
+		);
+	}
+
+	const negativePrompt = getParameter<string>(context, itemIndex, 'wanImage26NegativePrompt', {
+		defaultValue: '',
+	}).trim();
+	const promptExtend = getParameter<boolean>(context, itemIndex, 'wanImage26PromptExtend', {
+		defaultValue: true,
+	});
+	const watermark = getParameter<boolean>(context, itemIndex, 'wanImage26Watermark', {
+		defaultValue: false,
+	});
+	const seed = ensureNumber(
+		getParameter<number | undefined>(context, itemIndex, 'wanImage26Seed', {
+			defaultValue: undefined,
+		}),
+	);
+
+	const count = enableInterleave
+		? undefined
+		: ensureNumber(
+				getParameter<number>(context, itemIndex, 'wanImage26Count', { defaultValue: 1 }),
+			);
+	if (!enableInterleave && (count === undefined || count < 1 || count > 4)) {
+		throw new NodeOperationError(context.getNode(), `n=${count} 不合法,仅支持 1~4。`, {
+			itemIndex,
+		});
+	}
+
+	const maxImages = enableInterleave
+		? ensureNumber(
+				getParameter<number>(context, itemIndex, 'wanImage26MaxImages', { defaultValue: 1 }),
+			)
+		: undefined;
+	if (enableInterleave && (maxImages === undefined || maxImages < 1 || maxImages > 4)) {
+		throw new NodeOperationError(context.getNode(), `max_images=${maxImages} 不合法,仅支持 1~4。`, {
+			itemIndex,
+		});
+	}
+
+	const messages: IDataObject[] = [
+		{
+			role: 'user',
+			content: [
+				{
+					text: instruction,
+				},
+			],
+		},
+	];
+
+	if (images && images.length > 0) {
+		const content = messages[0].content as IDataObject[];
+		for (const url of images) {
+			content.push({ image: url });
+		}
+	}
+
+	const parameters: IDataObject = {
+		size,
+		prompt_extend: promptExtend,
+		watermark,
+		enable_interleave: enableInterleave,
+	};
+
+	if (negativePrompt) {
+		parameters.negative_prompt = negativePrompt;
+	}
+
+	if (seed !== undefined) {
+		parameters.seed = seed;
+	}
+
+	if (enableInterleave) {
+		parameters.max_images = maxImages ?? 1;
+	} else {
+		parameters.n = count ?? 1;
+	}
+
+	return {
+		model,
+		input: { messages },
 		parameters: pruneEmpty(parameters),
 	};
 }
@@ -1199,6 +1439,13 @@ function buildImageToImagePayload(context: IExecuteFunctions, itemIndex: number)
 			{ itemIndex },
 		);
 	}
+	if (images.length > 3) {
+		throw new NodeOperationError(
+			context.getNode(),
+			'wan2.5-i2i-preview 最多支持 3 张输入图片(每行一个 URL)。',
+			{ itemIndex },
+		);
+	}
 
 	if (!prompt) {
 		throw new NodeOperationError(context.getNode(), 'Wan 图像重绘需要提供 Prompt。', { itemIndex });
@@ -1207,6 +1454,15 @@ function buildImageToImagePayload(context: IExecuteFunctions, itemIndex: number)
 	const negativePrompt = getParameter<string>(context, itemIndex, 'imageEditNegativePrompt', {
 		defaultValue: '',
 	}).trim();
+	const promptExtend = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'imageEditAdvancedOptions.imageEditPromptExtend',
+		{
+			defaultValue: true,
+			fallback: ['imageEditPromptExtend'],
+		},
+	);
 	const size = getParameter<string | undefined>(context, itemIndex, 'imageEditSize', {
 		defaultValue: undefined,
 	});
@@ -1225,7 +1481,7 @@ function buildImageToImagePayload(context: IExecuteFunctions, itemIndex: number)
 		context,
 		itemIndex,
 		'imageEditAdvancedOptions.imageEditRandomizeSeed',
-		{ defaultValue: true },
+		{ defaultValue: false },
 	);
 
 	const input: IDataObject = {
@@ -1244,12 +1500,14 @@ function buildImageToImagePayload(context: IExecuteFunctions, itemIndex: number)
 	if (count !== undefined) {
 		parameters.n = count;
 	}
+	if (typeof promptExtend === 'boolean') {
+		parameters.prompt_extend = promptExtend;
+	}
 	if (typeof watermark === 'boolean') {
 		parameters.watermark = watermark;
 	}
 	const range = IMAGE_EDIT_SEED_RANGE[model] ?? DEFAULT_SEED_RANGE;
 	let seedValue = seed;
-	console.log(`seedValue:`, seedValue, `randomizeSeed:`, randomizeSeed);
 	if (randomizeSeed) {
 		seedValue = randomInt(range.min, range.max + 1);
 		if (range.min === 0 && seedValue === 0) {

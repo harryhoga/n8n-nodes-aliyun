@@ -1,4 +1,3 @@
-
 # n8n-nodes-aliyun-bailian
 
 这是一个 n8n 社区节点,允许你在 n8n 工作流中通过独立凭据集成阿里云百炼(Aliyun Bailian) AI 能力与 OSS 存储能力。
@@ -14,12 +13,15 @@
 [版本历史](#版本历史)
 
 ## 安装
+
 请参考 [n8n 社区节点安装指南](https://docs.n8n.io/integrations/community-nodes/installation/) 进行安装。
 
 ## 操作功能
 
 ### 阿里云百炼节点 (Aliyun Bailian)
+
 #### 视频操作
+
 - **文生视频** - 根据文本提示词生成视频 (模型: wan2.6-t2v, wan2.5-t2v-preview, wan2.2-t2v-plus, wanx2.1-t2v-turbo, wanx2.1-t2v-plus)
 - **图生视频(首帧)** - 从单张关键帧图像生成连贯视频 (模型: wan2.6-i2v, wan2.5-i2v-preview 等)
 - **图生视频(首尾帧)** - 将首尾关键帧补间生成完整视频
@@ -30,25 +32,37 @@
 - **视频编辑与特效** - 对现有素材应用通义万相提供的编辑能力
 - **VideoRetalk 口型复刻** - 使用 VideoRetalk 将音频口型同步到目标视频 (模型: videoretalk)
 
+#### 图片操作
+
+- **文生图** - 根据文本提示词生成图片 (模型: wan2.6-t2i, z-image-turbo, wan2.5-t2i-preview 等)
+- **图生图(通义万相)** - 使用万相图像编辑转换图片 (模型: wan2.5-i2i-preview, wanx2.1-imageedit)
+- **万相 2.6 图像生成与编辑** - 使用 wan2.6-image 同时支持纯文生图与图文编辑,并可选图文混排输出 (模型: wan2.6-image)
+
 #### 音频操作
+
 - **文本转语音(Qwen TTS)** - 将文本内容合成为语音音频，支持多种音色和语言
 - **Fun-ASR 录音文件识别** - 语音转文本。
 
 #### 任务操作
+
 - **任务状态查询** - 查询指定任务 ID 的当前状态，支持轮询等待任务完成
 
 ### 阿里云 OSS 节点 (Aliyun OSS)
+
 #### Bucket 管理
+
 - 创建 Bucket
 - 删除 Bucket
 - 列出所有 Bucket
 
 #### 文件夹管理
+
 - 创建文件夹
 - 删除文件夹
 - 列出文件夹
 
 #### 文件管理
+
 - 上传文件
 - 下载文件
 - 删除文件
@@ -80,12 +94,11 @@
 
 ## 资源
 
-* [n8n 社区节点文档](https://docs.n8n.io/integrations/#community-nodes)
-* [阿里百炼官方文档](https://help.aliyun.com/)
+- [n8n 社区节点文档](https://docs.n8n.io/integrations/#community-nodes)
+- [阿里百炼官方文档](https://help.aliyun.com/)
 
 ## 版本历史
 
 - v0.1.0 首次发布,支持文本/图片生成视频、视频编辑、任务轮询。
 - v0.2.0 新增 Aliyun OSS 节点,支持 Bucket、文件夹与文件管理功能。
 - v0.3.0 新增 Fun-ASR 录音文件识别能力,并在 OSS 操作中保留输入二进制数据。
- 

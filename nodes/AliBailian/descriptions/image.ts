@@ -10,6 +10,8 @@ import {
 	TEXT_TO_IMAGE_STYLE_OPTIONS,
 	TEXT_TO_IMAGE_MODELS_WITH_STYLE,
 	TEXT_TO_IMAGE_MODELS_WITH_REFERENCE,
+	TEXT_TO_IMAGE_MODELS_WITH_COUNT,
+	WAN26_IMAGE_SIZE_SUGGESTIONS,
 } from '../helpers/constants';
 
 const WANX_IMAGE_EDIT_FUNCTION_OPTIONS = [
@@ -52,6 +54,13 @@ export const imageOperations: INodeProperties[] = [
 					'Upload reference images and transform them with Wan image-to-image editing | 上传参考图并结合提示词进行重绘或风格迁移',
 			},
 			{
+				name: 'Wan 2.6 Image Generation & Edit | 万相 2.6 图像生成与编辑',
+				value: 'wanImage26',
+				action: 'Generate or edit images with Wan 2.6 | 使用万相 2.6 生成或编辑图片',
+				description:
+					'Use wan2.6-image for both text-only generation and image+text editing; supports optional interleaved output | 使用 wan2.6-image 同时支持纯文生图与图文编辑,并可选输出图文混排结果',
+			},
+			{
 				name: 'Qwen Image Edit | 多模态编辑(Qwen)',
 				value: 'multimodalEdit',
 				action: 'Edit images with Qwen multimodal instructions | 使用千问多模态指令编辑图片',
@@ -82,6 +91,192 @@ export const imageOperations: INodeProperties[] = [
 export const imageFields: INodeProperties[] = [
 	{
 		displayName: 'Model | 模型',
+		name: 'wanImage26Model',
+		type: 'options',
+		options: [
+			{
+				name: 'Wan 2.6 Image (Generation & Edit) · 万相 2.6 图像生成与编辑',
+				value: 'wan2.6-image',
+			},
+		],
+		default: 'wan2.6-image',
+		required: true,
+		description: 'Select the wan2.6-image model | 选择万相 2.6 图像生成与编辑模型',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+			},
+		},
+	},
+	{
+		displayName: 'Instruction | 指令',
+		name: 'wanImage26Instruction',
+		type: 'string',
+		required: true,
+		default: 'Generate a cinematic portrait with soft lighting | 生成一张电影感的人像照片,柔和光线',
+		typeOptions: {
+			rows: 6,
+		},
+		description:
+			'Text instruction for generation/editing; include what to keep and what to change | 生成/编辑指令,建议描述保留与修改点',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+			},
+		},
+	},
+	{
+		displayName: 'Input Images | 输入图片 URL 列表',
+		name: 'wanImage26Images',
+		type: 'string',
+		default: '',
+		typeOptions: {
+			rows: 6,
+		},
+		placeholder:
+			'One URL per line, e.g. https://.../image.png | 每行一个 URL,例如 https://.../image.png',
+		description:
+			'Optional images for editing or reference. Constraints depend on Interleaved Output | 可选输入图片用于编辑/参考,数量限制与“图文混排输出”开关相关',
+		hint: 'enable_interleave=true: 0~1 images; enable_interleave=false: 1~4 images | 图文混排输出=是: 0~1 张; 否: 1~4 张',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+			},
+		},
+	},
+	{
+		displayName: 'Interleaved Output | 图文混排输出',
+		name: 'wanImage26EnableInterleave',
+		type: 'boolean',
+		default: false,
+		description:
+			'When enabled, the result may include mixed text+images content blocks | 启用后输出可能包含图文混排内容块 false：默认值，表示图像编辑模式（支持多图输入及主体一致性生成），true ：表示启用图文混排输出模式（仅支持传入一张图像或不传图像）或进行纯文本生成图像（文生图）。',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+			},
+		},
+	},
+	{
+		displayName: 'Max Images | 最大生成图片数',
+		name: 'wanImage26MaxImages',
+		type: 'number',
+		default: 1,
+		typeOptions: {
+			minValue: 1,
+			maxValue: 4,
+			numberPrecision: 0,
+		},
+		description:
+			'Used when Interleaved Output is enabled (max_images) | 仅在启用图文混排输出时使用(max_images)',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+				wanImage26EnableInterleave: [true],
+			},
+		},
+	},
+	{
+		displayName: 'Image Count | 图片数量',
+		name: 'wanImage26Count',
+		type: 'number',
+		default: 1,
+		typeOptions: {
+			minValue: 1,
+			maxValue: 4,
+		},
+		description: 'Number of images to generate (n) | 生成图片数量(n)',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+				wanImage26EnableInterleave: [false],
+			},
+		},
+	},
+	{
+		displayName: 'Negative Prompt | 反向提示词',
+		name: 'wanImage26NegativePrompt',
+		type: 'string',
+		default: '',
+		typeOptions: {
+			rows: 4,
+		},
+		description: 'Optional negative prompt | 可选,描述需要避免的元素',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+			},
+		},
+	},
+	{
+		displayName: 'Resolution Name or ID | 分辨率名称或 ID',
+		name: 'wanImage26Size',
+		type: 'options',
+		options: WAN26_IMAGE_SIZE_SUGGESTIONS,
+		default: '1280*1280',
+		description:
+			'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a> | 可在列表中选择,或通过表达式指定分辨率',
+		hint: 'Format: width*height. Pixels must be within [768*768, 1280*1280]; ratio within [1:4, 4:1] | 格式为 宽*高,像素总数在 [768*768, 1280*1280] 且宽高比在 [1:4, 4:1]',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+			},
+		},
+	},
+	{
+		displayName: 'Prompt Extend | 智能加词',
+		name: 'wanImage26PromptExtend',
+		type: 'boolean',
+		default: true,
+		description: 'Whether to enable prompt_extend | 是否启用智能加词(prompt_extend)',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+			},
+		},
+	},
+	{
+		displayName: 'Watermark | 水印',
+		name: 'wanImage26Watermark',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to overlay the “AI生成” watermark | 是否在右下角添加“AI生成”水印',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+			},
+		},
+	},
+	{
+		displayName: 'Seed | 随机种子',
+		name: 'wanImage26Seed',
+		type: 'number',
+		default: 0,
+		typeOptions: {
+			minValue: 0,
+			maxValue: 2147483647,
+			showRandomValueButton: true,
+		},
+		description: 'Optional seed to improve reproducibility | 固定随机种子以提升复现性',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['wanImage26'],
+			},
+		},
+	},
+	{
+		displayName: 'Model | 模型',
 		name: 'imageModel',
 		type: 'options',
 		options: TEXT_TO_IMAGE_MODEL_OPTIONS,
@@ -92,6 +287,41 @@ export const imageFields: INodeProperties[] = [
 			show: {
 				resource: ['image'],
 				operation: ['textToImage'],
+				imageModel: TEXT_TO_IMAGE_MODELS_WITH_COUNT.filter((model) => model !== 'wan2.6-t2i'),
+			},
+		},
+	},
+	{
+		displayName: 'Image Count | 图片数量',
+		name: 'imageCountZImage',
+		type: 'options',
+		options: [{ name: '1', value: 1 }],
+		default: 1,
+		required: true,
+		description:
+			'Z-Image Turbo currently supports generating one image per request | Z-Image Turbo 当前每次请求仅返回 1 张图片',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['textToImage'],
+				imageModel: ['z-image-turbo'],
+			},
+		},
+	},
+	{
+		displayName: 'Image Count | 图片数量',
+		name: 'imageCountWan26',
+		type: 'options',
+		options: [{ name: '1', value: 1 }],
+		default: 1,
+		required: true,
+		description:
+			'wan2.6-t2i currently supports generating one image per request | wan2.6-t2i 当前每次请求仅返回 1 张图片',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['textToImage'],
+				imageModel: ['wan2.6-t2i'],
 			},
 		},
 	},
@@ -120,7 +350,7 @@ export const imageFields: INodeProperties[] = [
 		options: IMAGE_TO_IMAGE_MODEL_OPTIONS,
 		default: 'wan2.5-i2i-preview',
 		required: true,
-		description: 'Select the Wan image-to-image model | 选择通义万相图像编辑模型',	
+		description: 'Select the Wan image-to-image model | 选择通义万相图像编辑模型',
 		displayOptions: {
 			show: {
 				resource: ['image'],
@@ -137,7 +367,8 @@ export const imageFields: INodeProperties[] = [
 		typeOptions: {
 			rows: 5,
 		},
-		description: 'Text instruction describing how to transform the input image | 描述目标效果的文本指令',
+		description:
+			'Text instruction describing how to transform the input image | 描述目标效果的文本指令',
 		displayOptions: {
 			show: {
 				resource: ['image'],
@@ -154,9 +385,10 @@ export const imageFields: INodeProperties[] = [
 		typeOptions: {
 			rows: 6,
 		},
-		placeholder: 'One URL per line, e.g. https://.../image.png | 每行一个 URL,例如 https://.../image.png',
+		placeholder:
+			'One URL per line, e.g. https://.../image.png | 每行一个 URL,例如 https://.../image.png',
 		description:
-			'Provide one or more image URLs (one per line) | 至少提供一张参考图,可按顺序填写多张用于风格或结构参考',
+			'Provide one to three image URLs (one per line) | 至少提供一张参考图,最多 3 张,可按顺序填写多张用于风格或结构参考',
 		displayOptions: {
 			show: {
 				resource: ['image'],
@@ -268,6 +500,14 @@ export const imageFields: INodeProperties[] = [
 		placeholder: 'Add option | 添加选项',
 		default: {},
 		options: [
+			{
+				displayName: 'Prompt Extend | 智能加词',
+				name: 'imageEditPromptExtend',
+				type: 'boolean',
+				default: true,
+				description:
+					'Whether to enable prompt_extend for editing | 是否启用智能加词(prompt_extend)',
+			},
 			{
 				displayName: 'Seed | 随机种子',
 				name: 'imageEditSeed',
@@ -431,7 +671,8 @@ export const imageFields: INodeProperties[] = [
 		name: 'imageOutpaintBestQuality',
 		type: 'boolean',
 		default: false,
-		description: 'Whether to enable best_quality so outpainting prioritises quality over speed | 是否启用 best_quality 以优先质量',
+		description:
+			'Whether to enable best_quality so outpainting prioritises quality over speed | 是否启用 best_quality 以优先质量',
 		displayOptions: {
 			show: {
 				resource: ['image'],
@@ -444,7 +685,8 @@ export const imageFields: INodeProperties[] = [
 		name: 'imageOutpaintLimitImageSize',
 		type: 'boolean',
 		default: true,
-		description: 'Whether to limit the output image size after outpainting | 是否在外扩后限制输出尺寸',
+		description:
+			'Whether to limit the output image size after outpainting | 是否在外扩后限制输出尺寸',
 		displayOptions: {
 			show: {
 				resource: ['image'],
@@ -547,7 +789,8 @@ export const imageFields: INodeProperties[] = [
 		name: 'imageEditBestQuality',
 		type: 'boolean',
 		default: false,
-		description: 'Whether to enable best_quality so WanX prioritises quality over speed | 是否启用 best_quality 以优先质量',
+		description:
+			'Whether to enable best_quality so WanX prioritises quality over speed | 是否启用 best_quality 以优先质量',
 		displayOptions: {
 			show: {
 				resource: ['image'],
@@ -561,7 +804,8 @@ export const imageFields: INodeProperties[] = [
 		name: 'imageEditLimitImageSize',
 		type: 'boolean',
 		default: true,
-		description: 'Whether to limit the output image size when using WanX image edit | 是否限制 WanX 图像编辑的输出尺寸',
+		description:
+			'Whether to limit the output image size when using WanX image edit | 是否限制 WanX 图像编辑的输出尺寸',
 		displayOptions: {
 			show: {
 				resource: ['image'],
@@ -612,7 +856,8 @@ export const imageFields: INodeProperties[] = [
 		typeOptions: {
 			rows: 6,
 		},
-		placeholder: 'One URL per line matching the image order in messages | 每行一个 URL,顺序需与 messages 中的 image 一一对应',
+		placeholder:
+			'One URL per line matching the image order in messages | 每行一个 URL,顺序需与 messages 中的 image 一一对应',
 		description:
 			'Provide one or more images (one URL per line) | 至少提供一张图像,可按顺序添加多张参考图',
 		hint: 'No more than two images. When using multiple references, keep the order consistent | 数组长度不超过 2,使用多图时需与输入顺序一致',
@@ -692,7 +937,8 @@ export const imageFields: INodeProperties[] = [
 		type: 'options',
 		options: TEXT_TO_IMAGE_STYLE_OPTIONS,
 		default: '<auto>',
-		description: 'Preset styling hints for the output | 控制输出风格,可保持自动或选择摄影、油画等预设',
+		description:
+			'Preset styling hints for the output | 控制输出风格,可保持自动或选择摄影、油画等预设',
 		displayOptions: {
 			show: {
 				resource: ['image'],
@@ -713,11 +959,28 @@ export const imageFields: INodeProperties[] = [
 		default: '',
 		description:
 			'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a> | 可在列表中选择,或通过表达式指定分辨率 ID',
-		hint: 'Some models support higher or adaptive resolutions—use expressions to set width*height. Example: 1280*1280 | 部分模型支持更高或自适应分辨率,可通过表达式自定义宽*高,例如 1280*1280',
+		hint: 'Use expressions to set width*height; constraints vary by model. For wan2.6-t2i see the notice below. | 可通过表达式自定义宽*高,不同模型限制不同; wan2.6-t2i 参考下方提示。',
 		displayOptions: {
 			show: {
 				resource: ['image'],
 				operation: ['textToImage'],
+			},
+		},
+	},
+	{
+		displayName: 'Size Rules (wan2.6-t2i) | 尺寸规则(wan2.6-t2i)',
+		name: 'imageSizeWan26Tip',
+		type: 'notice',
+		typeOptions: {
+			notice: 'info',
+		},
+		default:
+			'规则: 像素总数在 [768*768, 1440*1440],宽高比在 [1:4, 4:1],单边可大于 1440。示例: 768*2700。',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['textToImage'],
+				imageModel: ['wan2.6-t2i'],
 			},
 		},
 	},
@@ -730,7 +993,8 @@ export const imageFields: INodeProperties[] = [
 			minValue: 1,
 			maxValue: 4,
 		},
-		description: 'Number of images to generate (cost = unit price × count) | 生成的图片张数(费用=单价×数量)',
+		description:
+			'Number of images to generate (cost = unit price × count) | 生成的图片张数(费用=单价×数量)',
 		displayOptions: {
 			show: {
 				resource: ['image'],

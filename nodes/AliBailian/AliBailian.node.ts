@@ -431,6 +431,20 @@ async function handleImageOperation(
 		);
 	}
 
+	const endpointConfig = { ...endpoint };
+	if (operation === 'textToImage') {
+		const model = getParameter<string>(context, itemIndex, 'imageModel', { defaultValue: '' });
+		if (model === 'z-image-turbo') {
+			endpointConfig.path = '/services/aigc/multimodal-generation/generation';
+			endpointConfig.expectsTask = false;
+			endpointConfig.requiresAsyncHeader = false;
+		} else if (model === 'wan2.6-t2i') {
+			endpointConfig.path = '/services/aigc/multimodal-generation/generation';
+			endpointConfig.expectsTask = false;
+			endpointConfig.requiresAsyncHeader = false;
+		}
+	}
+
 	const payload = buildImagePayload(context, operation, itemIndex);
 	const payloadForLog = cloneData(payload);
 
@@ -455,13 +469,13 @@ async function handleImageOperation(
 	};
 
 	const requestMeta: RequestMeta = {
-		method: endpoint.method,
-		url: client.getResolvedUrl(endpoint.path),
+		method: endpointConfig.method,
+		url: client.getResolvedUrl(endpointConfig.path),
 		itemIndex,
 	};
 
 	try {
-		const response = await client.submit(endpoint, payload, submitOptions);
+		const response = await client.submit(endpointConfig, payload, submitOptions);
 		const data = cloneData(response as IDataObject);
 		(data as IDataObject).request = payloadForLog;
 		returnData.push({ json: data });
