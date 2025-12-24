@@ -391,6 +391,14 @@ export const videoFields: INodeProperties[] = [
 				},
 				description: 'Optional deterministic seed. Leave at 0 to randomize.',
 			},
+			{
+				displayName: 'Seed Randomize | 随机生成种子',
+				name: 'textRandomizeSeed',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to ignore the seed input and generate a random value at runtime | 是否忽略输入的种子并在运行时随机生成',
+			},
 		],
 		displayOptions: {
 			show: {

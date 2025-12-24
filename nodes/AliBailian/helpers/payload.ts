@@ -475,6 +475,15 @@ function buildTextToVideoPayload(context: IExecuteFunctions, itemIndex: number):
 			fallback: ['textSeed'],
 		},
 	);
+	const randomizeSeed = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'textAdvancedOptions.textRandomizeSeed',
+		{
+			defaultValue: false,
+			fallback: ['textRandomizeSeed'],
+		},
+	);
 
 	const input: IDataObject = { prompt };
 	if (negativePrompt) {
@@ -518,8 +527,17 @@ function buildTextToVideoPayload(context: IExecuteFunctions, itemIndex: number):
 		parameters.shot_type = shotType;
 	}
 
-	if (seed !== undefined && seed !== null) {
-		parameters.seed = seed;
+	const range = DEFAULT_SEED_RANGE;
+	let seedValue = ensureNumber(seed);
+	if (randomizeSeed) {
+		seedValue = randomInt(range.min, range.max + 1);
+		if (range.min === 0 && seedValue === 0) {
+			seedValue = Math.max(MIN_NON_ZERO_SEED, range.min + 1);
+		}
+	}
+	if (seedValue !== undefined) {
+		const clamped = Math.max(range.min, Math.min(range.max, seedValue));
+		parameters.seed = clamped;
 	}
 
 	// 允许用户自定义 parameters 字段(JSON 覆盖)
