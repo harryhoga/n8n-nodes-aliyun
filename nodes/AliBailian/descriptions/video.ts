@@ -816,6 +816,14 @@ export const videoFields: INodeProperties[] = [
 				},
 				description: 'Optional deterministic seed. Leave at 0 to randomize.',
 			},
+			{
+				displayName: 'Seed Randomize | 随机生成种子',
+				name: 'referenceRandomizeSeed',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to ignore the seed input and generate a random value at runtime | 是否忽略输入的种子并在运行时随机生成',
+			},
 		],
 		displayOptions: {
 			show: {
@@ -848,6 +856,14 @@ export const videoFields: INodeProperties[] = [
 					maxValue: 2147483647,
 				},
 				description: 'Optional deterministic seed. Use 0 for random.',
+			},
+			{
+				displayName: 'Seed Randomize | 随机生成种子',
+				name: 'firstFrameRandomizeSeed',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to ignore the seed input and generate a random value at runtime | 是否忽略输入的种子并在运行时随机生成',
 			},
 		],
 		displayOptions: {
@@ -1054,6 +1070,14 @@ export const videoFields: INodeProperties[] = [
 					maxValue: 2147483647,
 				},
 				description: 'Deterministic seed value. Use 0 to randomize.',
+			},
+			{
+				displayName: 'Seed Randomize | 随机生成种子',
+				name: 'firstLastRandomizeSeed',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to ignore the seed input and generate a random value at runtime | 是否忽略输入的种子并在运行时随机生成',
 			},
 		],
 		displayOptions: {

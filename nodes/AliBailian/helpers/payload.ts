@@ -26,7 +26,6 @@ import {
 	TEXT_TO_IMAGE_SEED_RANGE,
 	IMAGE_EDIT_SEED_RANGE,
 	DEFAULT_SEED_RANGE,
-	MIN_NON_ZERO_SEED,
 	AUDIO_MODEL_VOICE_OPTIONS,
 	AUDIO_MODEL_LANGUAGE_OPTIONS,
 	DEFAULT_AUDIO_LANGUAGE,
@@ -531,9 +530,6 @@ function buildTextToVideoPayload(context: IExecuteFunctions, itemIndex: number):
 	let seedValue = ensureNumber(seed);
 	if (randomizeSeed) {
 		seedValue = randomInt(range.min, range.max + 1);
-		if (range.min === 0 && seedValue === 0) {
-			seedValue = Math.max(MIN_NON_ZERO_SEED, range.min + 1);
-		}
 	}
 	if (seedValue !== undefined) {
 		const clamped = Math.max(range.min, Math.min(range.max, seedValue));
@@ -652,6 +648,15 @@ function buildReferenceToVideoPayload(
 			fallback: ['referenceSeed'],
 		},
 	);
+	const randomizeSeed = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'referenceAdvancedOptions.referenceRandomizeSeed',
+		{
+			defaultValue: false,
+			fallback: ['referenceRandomizeSeed'],
+		},
+	);
 
 	const input: IDataObject = {
 		prompt,
@@ -673,8 +678,14 @@ function buildReferenceToVideoPayload(
 		parameters.watermark = watermark;
 	}
 
-	if (seed !== undefined && seed !== null) {
-		parameters.seed = seed;
+	const range = DEFAULT_SEED_RANGE;
+	let seedValue = ensureNumber(seed);
+	if (randomizeSeed) {
+		seedValue = randomInt(range.min, range.max + 1);
+	}
+	if (seedValue !== undefined) {
+		const clamped = Math.max(range.min, Math.min(range.max, seedValue));
+		parameters.seed = clamped;
 	}
 
 	return {
@@ -917,6 +928,15 @@ function buildFirstFramePayload(context: IExecuteFunctions, itemIndex: number): 
 		'firstFrameAdvancedOptions.firstFrameSeed',
 		{ defaultValue: undefined, fallback: ['firstFrameSeed'] },
 	);
+	const randomizeSeed = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'firstFrameAdvancedOptions.firstFrameRandomizeSeed',
+		{
+			defaultValue: false,
+			fallback: ['firstFrameRandomizeSeed'],
+		},
+	);
 
 	const input: IDataObject = {
 		img_url: imageUrl,
@@ -968,8 +988,14 @@ function buildFirstFramePayload(context: IExecuteFunctions, itemIndex: number): 
 		parameters.shot_type = shotType;
 	}
 
-	if (seed !== undefined && seed !== null) {
-		parameters.seed = seed;
+	const range = DEFAULT_SEED_RANGE;
+	let seedValue = ensureNumber(seed);
+	if (randomizeSeed) {
+		seedValue = randomInt(range.min, range.max + 1);
+	}
+	if (seedValue !== undefined) {
+		const clamped = Math.max(range.min, Math.min(range.max, seedValue));
+		parameters.seed = clamped;
 	}
 
 	// 允许用户自定义 parameters 字段(JSON 覆盖)
@@ -1149,9 +1175,6 @@ function buildTextToImagePayload(context: IExecuteFunctions, itemIndex: number):
 	let seed = ensureNumber(seedRaw);
 	if (randomizeSeed) {
 		seed = randomInt(range.min, range.max + 1);
-		if (range.min === 0 && seed === 0) {
-			seed = Math.max(MIN_NON_ZERO_SEED, range.min + 1);
-		}
 		parameters.seed = seed;
 	}
 	if (seed !== undefined) {
@@ -1528,9 +1551,6 @@ function buildImageToImagePayload(context: IExecuteFunctions, itemIndex: number)
 	let seedValue = seed;
 	if (randomizeSeed) {
 		seedValue = randomInt(range.min, range.max + 1);
-		if (range.min === 0 && seedValue === 0) {
-			seedValue = Math.max(MIN_NON_ZERO_SEED, range.min + 1);
-		}
 	}
 	if (seedValue !== undefined) {
 		const clamped = Math.max(range.min, Math.min(range.max, seedValue));
@@ -1759,6 +1779,15 @@ function buildFirstLastFramePayload(
 		'firstLastAdvancedOptions.firstLastSeed',
 		{ defaultValue: undefined, fallback: ['firstLastSeed'] },
 	);
+	const randomizeSeed = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'firstLastAdvancedOptions.firstLastRandomizeSeed',
+		{
+			defaultValue: false,
+			fallback: ['firstLastRandomizeSeed'],
+		},
+	);
 
 	const input: IDataObject = {
 		first_frame_url: firstFrameUrl,
@@ -1786,8 +1815,14 @@ function buildFirstLastFramePayload(
 	if (watermark !== undefined) {
 		parameters.watermark = watermark;
 	}
-	if (seed !== undefined && seed !== null) {
-		parameters.seed = seed;
+	const range = DEFAULT_SEED_RANGE;
+	let seedValue = ensureNumber(seed);
+	if (randomizeSeed) {
+		seedValue = randomInt(range.min, range.max + 1);
+	}
+	if (seedValue !== undefined) {
+		const clamped = Math.max(range.min, Math.min(range.max, seedValue));
+		parameters.seed = clamped;
 	}
 
 	// 允许用户自定义 parameters 字段(JSON 覆盖)
