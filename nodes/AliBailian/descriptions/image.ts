@@ -232,42 +232,47 @@ export const imageFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Prompt Extend | 智能加词',
-		name: 'wanImage26PromptExtend',
-		type: 'boolean',
-		default: true,
-		description: 'Whether to enable prompt_extend | 是否启用智能加词(prompt_extend)',
-		displayOptions: {
-			show: {
-				resource: ['image'],
-				operation: ['wanImage26'],
+		displayName: 'Advanced Options | 高级选项',
+		name: 'wanImage26AdvancedOptions',
+		type: 'collection',
+		placeholder: 'Add option | 添加选项',
+		default: {},
+		options: [
+			{
+				displayName: 'Prompt Extend | 智能加词',
+				name: 'wanImage26PromptExtend',
+				type: 'boolean',
+				default: true,
+				description: 'Whether to enable prompt_extend | 是否启用智能加词(prompt_extend)',
 			},
-		},
-	},
-	{
-		displayName: 'Watermark | 水印',
-		name: 'wanImage26Watermark',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to overlay the “AI生成” watermark | 是否在右下角添加“AI生成”水印',
-		displayOptions: {
-			show: {
-				resource: ['image'],
-				operation: ['wanImage26'],
+			{
+				displayName: 'Watermark | 水印',
+				name: 'wanImage26Watermark',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to overlay the “AI生成” watermark | 是否在右下角添加“AI生成”水印',
 			},
-		},
-	},
-	{
-		displayName: 'Seed | 随机种子',
-		name: 'wanImage26Seed',
-		type: 'number',
-		default: 0,
-		typeOptions: {
-			minValue: 0,
-			maxValue: 2147483647,
-			showRandomValueButton: true,
-		},
-		description: 'Optional seed to improve reproducibility | 固定随机种子以提升复现性',
+			{
+				displayName: 'Seed | 随机种子',
+				name: 'wanImage26Seed',
+				type: 'number',
+				default: 0,
+				typeOptions: {
+					minValue: 0,
+					maxValue: 2147483647,
+					showRandomValueButton: true,
+				},
+				description: 'Optional seed to improve reproducibility | 固定随机种子以提升复现性',
+			},
+			{
+				displayName: 'Seed Randomize | 随机生成种子',
+				name: 'wanImage26RandomizeSeed',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to ignore the seed input and generate a random value at runtime | 是否忽略输入的种子并在运行时随机生成',
+			},
+		],
 		displayOptions: {
 			show: {
 				resource: ['image'],
@@ -287,7 +292,7 @@ export const imageFields: INodeProperties[] = [
 			show: {
 				resource: ['image'],
 				operation: ['textToImage'],
-				imageModel: TEXT_TO_IMAGE_MODELS_WITH_COUNT.filter((model) => model !== 'wan2.6-t2i'),
+				imageModel: TEXT_TO_IMAGE_MODELS_WITH_COUNT,
 			},
 		},
 	},
@@ -305,23 +310,6 @@ export const imageFields: INodeProperties[] = [
 				resource: ['image'],
 				operation: ['textToImage'],
 				imageModel: ['z-image-turbo'],
-			},
-		},
-	},
-	{
-		displayName: 'Image Count | 图片数量',
-		name: 'imageCountWan26',
-		type: 'options',
-		options: [{ name: '1', value: 1 }],
-		default: 1,
-		required: true,
-		description:
-			'wan2.6-t2i currently supports generating one image per request | wan2.6-t2i 当前每次请求仅返回 1 张图片',
-		displayOptions: {
-			show: {
-				resource: ['image'],
-				operation: ['textToImage'],
-				imageModel: ['wan2.6-t2i'],
 			},
 		},
 	},

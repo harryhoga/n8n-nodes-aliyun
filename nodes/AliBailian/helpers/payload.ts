@@ -26,6 +26,7 @@ import {
 	TEXT_TO_IMAGE_SEED_RANGE,
 	IMAGE_EDIT_SEED_RANGE,
 	DEFAULT_SEED_RANGE,
+	MIN_NON_ZERO_SEED,
 	AUDIO_MODEL_VOICE_OPTIONS,
 	AUDIO_MODEL_LANGUAGE_OPTIONS,
 	DEFAULT_AUDIO_LANGUAGE,
@@ -1022,7 +1023,7 @@ function buildTextToImagePayload(context: IExecuteFunctions, itemIndex: number):
 	});
 	const countRaw = getParameter<number | undefined>(context, itemIndex, 'imageCount', {
 		defaultValue: undefined,
-		fallback: ['imageCountWan26', 'imageCountZImage'],
+		fallback: ['imageCountZImage'],
 	});
 	const promptExtendRaw = getParameter<boolean | undefined>(
 		context,
@@ -1147,16 +1148,8 @@ function buildTextToImagePayload(context: IExecuteFunctions, itemIndex: number):
 	if (isZImage && count === undefined) {
 		count = 1;
 	}
-	if (isWan26T2I && count === undefined) {
-		count = 1;
-	}
 	if (isZImage && count !== undefined && count !== 1) {
 		throw new NodeOperationError(context.getNode(), 'z-image-turbo 目前仅支持生成 1 张图片。', {
-			itemIndex,
-		});
-	}
-	if (isWan26T2I && count !== undefined && count !== 1) {
-		throw new NodeOperationError(context.getNode(), 'wan2.6-t2i 目前仅支持生成 1 张图片。', {
 			itemIndex,
 		});
 	}
@@ -1272,16 +1265,41 @@ function buildWanImage26Payload(context: IExecuteFunctions, itemIndex: number): 
 	const negativePrompt = getParameter<string>(context, itemIndex, 'wanImage26NegativePrompt', {
 		defaultValue: '',
 	}).trim();
-	const promptExtend = getParameter<boolean>(context, itemIndex, 'wanImage26PromptExtend', {
-		defaultValue: true,
-	});
-	const watermark = getParameter<boolean>(context, itemIndex, 'wanImage26Watermark', {
-		defaultValue: false,
-	});
-	const seed = ensureNumber(
-		getParameter<number | undefined>(context, itemIndex, 'wanImage26Seed', {
+	const promptExtend = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'wanImage26AdvancedOptions.wanImage26PromptExtend',
+		{
+			defaultValue: true,
+			fallback: ['wanImage26PromptExtend'],
+		},
+	);
+	const watermark = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'wanImage26AdvancedOptions.wanImage26Watermark',
+		{
+			defaultValue: false,
+			fallback: ['wanImage26Watermark'],
+		},
+	);
+	const seedRaw = getParameter<number | undefined>(
+		context,
+		itemIndex,
+		'wanImage26AdvancedOptions.wanImage26Seed',
+		{
 			defaultValue: undefined,
-		}),
+			fallback: ['wanImage26Seed'],
+		},
+	);
+	const randomizeSeed = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'wanImage26AdvancedOptions.wanImage26RandomizeSeed',
+		{
+			defaultValue: false,
+			fallback: ['wanImage26RandomizeSeed'],
+		},
 	);
 
 	const count = enableInterleave
@@ -1335,8 +1353,17 @@ function buildWanImage26Payload(context: IExecuteFunctions, itemIndex: number): 
 		parameters.negative_prompt = negativePrompt;
 	}
 
-	if (seed !== undefined) {
-		parameters.seed = seed;
+	const range = DEFAULT_SEED_RANGE;
+	let seedValue = ensureNumber(seedRaw);
+	if (randomizeSeed) {
+		seedValue = randomInt(range.min, range.max + 1);
+		if (range.min === 0 && seedValue === 0) {
+			seedValue = Math.max(MIN_NON_ZERO_SEED, range.min + 1);
+		}
+	}
+	if (seedValue !== undefined) {
+		const clamped = Math.max(range.min, Math.min(range.max, seedValue));
+		parameters.seed = clamped;
 	}
 
 	if (enableInterleave) {

@@ -460,15 +460,7 @@ export const TEXT_TO_IMAGE_MODEL_SIZE_OPTIONS: Record<string, SizeOption[]> = {
 	],
 };
 
-export const TEXT_TO_IMAGE_MODELS_WITH_STYLE = [
-	'wan2.5-t2i-preview',
-	'wan2.2-t2i-flash',
-	'wan2.2-t2i-plus',
-	'wanx2.1-t2i-turbo',
-	'wanx2.1-t2i-plus',
-	'wanx2.0-t2i-turbo',
-	'wanx-v1',
-];
+export const TEXT_TO_IMAGE_MODELS_WITH_STYLE = ['wanx-v1'];
 
 export const TEXT_TO_IMAGE_MODELS_WITH_REFERENCE = [
 	'wan2.5-t2i-preview',
