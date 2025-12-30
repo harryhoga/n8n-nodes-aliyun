@@ -1,6 +1,6 @@
 import type { IDataObject } from 'n8n-workflow';
 
-export type AliBailianResource = 'video' | 'task' | 'image' | 'audio';
+export type AliBailianResource = 'video' | 'task' | 'image' | 'audio' | 'vision';
 
 export type AliBailianVideoOperation =
 	| 'textToVideo'
@@ -23,6 +23,8 @@ export type AliBailianImageOperation =
 	| 'wanImage26'
 	| 'multimodalEdit'
 	| 'imageOutpainting';
+
+export type AliBailianVisionOperation = 'visionUnderstand';
 
 export interface EndpointConfig {
 	method: 'GET' | 'POST';

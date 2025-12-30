@@ -3,6 +3,7 @@ import type {
 	AliBailianAudioOperation,
 	AliBailianImageOperation,
 	AliBailianVideoOperation,
+	AliBailianVisionOperation,
 } from './types';
 
 export const VIDEO_ENDPOINTS: Record<AliBailianVideoOperation, EndpointConfig> = {
@@ -103,6 +104,13 @@ export const AUDIO_ENDPOINTS: Record<AliBailianAudioOperation, EndpointConfig> =
 		path: '/services/audio/asr/transcription',
 		requiresAsyncHeader: true,
 		expectsTask: true,
+	},
+};
+
+export const VISION_ENDPOINTS: Record<AliBailianVisionOperation, EndpointConfig> = {
+	visionUnderstand: {
+		method: 'POST',
+		path: '/services/aigc/multimodal-generation/generation',
 	},
 };
 

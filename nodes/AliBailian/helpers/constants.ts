@@ -137,6 +137,24 @@ export const AUDIO_MODEL_OPTIONS: OptionItem[] = [
 	},
 ];
 
+export const VISION_MODEL_OPTIONS: OptionItem[] = [
+	{
+		name: 'Qwen3-VL-Plus · 视觉理解 Plus',
+		value: 'qwen3-vl-plus',
+		description: '新一代视觉理解模型,适合图像/视频问答与复杂场景理解。',
+	},
+	{
+		name: 'Qwen-VL-Max · 视觉理解 Max',
+		value: 'qwen-vl-max',
+		description: '更高精度的视觉理解模型,适合复杂场景分析。',
+	},
+	{
+		name: 'Qwen-VL-Plus · 视觉理解 Plus',
+		value: 'qwen-vl-plus',
+		description: '稳定的视觉理解模型,适合日常图像/视频问答。',
+	},
+];
+
 const MULTI_LANGUAGE_LABEL =
 	'Chinese · English · French · German · Russian · Italian · Spanish · Portuguese · Japanese · Korean';
 

@@ -38,6 +38,10 @@ Follow the [n8n community node installation guide](https://docs.n8n.io/integrati
 - **Image to Image (Wan)** - Transform images with Wan image editing (wan2.5-i2i-preview, wanx2.1-imageedit)
 - **Wan 2.6 Image Generation & Edit** - Use wan2.6-image for both text-only generation and image+text editing; optional interleaved output (wan2.6-image)
 
+#### Vision Operations
+
+- **Vision Understanding** - Answer questions about images or videos with Qwen-VL models (qwen3-vl-plus, qwen-vl-plus, qwen-vl-max)
+
 #### Audio Operations
 
 - **Text to Speech (Qwen TTS)** - Convert text content into synthesized speech audio, supporting multiple voices and languages

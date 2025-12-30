@@ -7,6 +7,7 @@ import type {
 	AliBailianAudioOperation,
 	AliBailianImageOperation,
 	AliBailianVideoOperation,
+	AliBailianVisionOperation,
 } from './types';
 import { ensureNumber, getParameter, parseJsonParameter, pruneEmpty, toStringArray } from './utils';
 import {
@@ -131,6 +132,132 @@ export function buildAudioPayload(
 		default:
 			throw new Error(`Unsupported operation: ${operation}`);
 	}
+}
+
+export function buildVisionPayload(
+	context: IExecuteFunctions,
+	_operation: AliBailianVisionOperation,
+	itemIndex: number,
+): RequestEnvelope {
+	const model = getParameter<string>(context, itemIndex, 'visionModel');
+	const prompt = getParameter<string>(context, itemIndex, 'visionPrompt').trim();
+	const mediaType = getParameter<string>(context, itemIndex, 'visionMediaType', {
+		defaultValue: 'image',
+	});
+
+	if (!prompt) {
+		throw new NodeOperationError(
+			context.getNode(),
+			'请提供清晰的问题描述 Provide a non-empty prompt for the visual question.',
+			{ itemIndex },
+		);
+	}
+
+	const content: IDataObject[] = [];
+	const fps = ensureNumber(
+		getParameter<number | undefined>(context, itemIndex, 'visionVideoFps', {
+			defaultValue: undefined,
+		}),
+	);
+
+	if (mediaType === 'image') {
+		const imagesRaw = getParameter<string | string[] | undefined>(
+			context,
+			itemIndex,
+			'visionImageUrls',
+			{
+				defaultValue: undefined,
+			},
+		);
+		const images = toStringArray(imagesRaw);
+		if (!images || images.length === 0) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'请至少提供一张图片 URL At least one image URL is required.',
+				{ itemIndex },
+			);
+		}
+		for (const url of images) {
+			content.push({ image: url });
+		}
+	} else if (mediaType === 'videoUrl') {
+		const videoUrl = getParameter<string>(context, itemIndex, 'visionVideoUrl').trim();
+		if (!videoUrl) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'请提供视频链接 Provide a non-empty video URL.',
+				{ itemIndex },
+			);
+		}
+		const videoItem: IDataObject = { video: videoUrl };
+		if (fps !== undefined && fps > 0) {
+			videoItem.fps = fps;
+		}
+		content.push(videoItem);
+	} else if (mediaType === 'videoFrames') {
+		const framesRaw = getParameter<string | string[] | undefined>(
+			context,
+			itemIndex,
+			'visionVideoFrames',
+			{
+				defaultValue: undefined,
+			},
+		);
+		const frames = toStringArray(framesRaw);
+		if (!frames || frames.length === 0) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'请提供视频帧图片 URL 列表 Provide at least one frame image URL.',
+				{ itemIndex },
+			);
+		}
+		const videoItem: IDataObject = { video: frames };
+		if (fps !== undefined && fps > 0) {
+			videoItem.fps = fps;
+		}
+		content.push(videoItem);
+	} else {
+		throw new NodeOperationError(
+			context.getNode(),
+			`Unsupported media type: ${mediaType}`,
+			{ itemIndex },
+		);
+	}
+
+	content.push({ text: prompt });
+
+	const advanced = getParameter<IDataObject>(context, itemIndex, 'visionAdvancedOptions', {
+		defaultValue: {},
+	});
+	const systemPrompt = typeof advanced.systemPrompt === 'string' ? advanced.systemPrompt.trim() : '';
+
+	const messages: IDataObject[] = [];
+	if (systemPrompt) {
+		messages.push({ role: 'system', content: [{ text: systemPrompt }] });
+	}
+	messages.push({ role: 'user', content });
+
+	const parameters: IDataObject = {};
+	const maxTokens = ensureNumber(advanced.maxTokens);
+	if (maxTokens !== undefined && maxTokens > 0) {
+		parameters.max_tokens = maxTokens;
+	}
+	const temperature = ensureNumber(advanced.temperature);
+	if (temperature !== undefined && temperature > 0) {
+		parameters.temperature = temperature;
+	}
+	const topP = ensureNumber(advanced.topP);
+	if (topP !== undefined && topP > 0) {
+		parameters.top_p = topP;
+	}
+
+	return {
+		model,
+		input: {
+			messages,
+		},
+		parameters: pruneEmpty(parameters),
+	};
 }
 
 function buildVideoRetalkPayload(context: IExecuteFunctions, itemIndex: number): RequestEnvelope {

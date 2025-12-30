@@ -14,10 +14,16 @@ import {
 	AUDIO_ENDPOINTS,
 	IMAGE_ENDPOINTS,
 	VIDEO_ENDPOINTS,
+	VISION_ENDPOINTS,
 	TASK_ENDPOINT_BASE,
 	EMOJI_DETECT_ENDPOINT,
 } from './helpers/endpoints';
-import { buildAudioPayload, buildImagePayload, buildVideoPayload } from './helpers/payload';
+import {
+	buildAudioPayload,
+	buildImagePayload,
+	buildVideoPayload,
+	buildVisionPayload,
+} from './helpers/payload';
 import { prepareEmojiVideoRequest, EmojiDetectionError } from './helpers/emoji';
 import { getParameter } from './helpers/utils';
 import {
@@ -34,6 +40,7 @@ import type {
 	AliBailianAudioOperation,
 	AliBailianImageOperation,
 	AliBailianVideoOperation,
+	AliBailianVisionOperation,
 	RequestEnvelope,
 } from './helpers/types';
 
@@ -292,6 +299,12 @@ export class AliBailian implements INodeType {
 					continue;
 				}
 
+				if (resource === 'vision') {
+					// 处理视觉理解操作
+					await handleVisionOperation(this, itemIndex, client, returnData);
+					continue;
+				}
+
 				// 不支持的资源类型 (unsupported resource)
 				throw new NodeOperationError(this.getNode(), `Unsupported resource: ${resource}`, {
 					itemIndex,
@@ -466,6 +479,57 @@ async function handleImageOperation(
 		waitForTask,
 		pollInterval,
 		maxWaitSeconds,
+	};
+
+	const requestMeta: RequestMeta = {
+		method: endpointConfig.method,
+		url: client.getResolvedUrl(endpointConfig.path),
+		itemIndex,
+	};
+
+	try {
+		const response = await client.submit(endpointConfig, payload, submitOptions);
+		const data = cloneData(response as IDataObject);
+		(data as IDataObject).request = payloadForLog;
+		returnData.push({ json: data });
+	} catch (error) {
+		if (continueOnFail) {
+			returnData.push({ json: buildErrorObject(error, payloadForLog, requestMeta) });
+			return;
+		}
+
+		throw wrapNodeError(context, error, requestMeta, payloadForLog);
+	}
+}
+
+async function handleVisionOperation(
+	context: IExecuteFunctions,
+	itemIndex: number,
+	client: AliBailianClient,
+	returnData: INodeExecutionData[],
+): Promise<void> {
+	const operation = getParameter<AliBailianVisionOperation>(context, itemIndex, 'operation');
+	const endpoint = VISION_ENDPOINTS[operation];
+
+	if (!endpoint) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`Operation ${operation} is not mapped to an endpoint.`,
+			{
+				itemIndex,
+			},
+		);
+	}
+
+	const endpointConfig = { ...endpoint };
+	const payload = buildVisionPayload(context, operation, itemIndex);
+	const payloadForLog = cloneData(payload);
+	const continueOnFail = context.continueOnFail();
+
+	const submitOptions: SubmitOptions = {
+		waitForTask: false,
+		pollInterval: 2000,
+		maxWaitSeconds: 600,
 	};
 
 	const requestMeta: RequestMeta = {
