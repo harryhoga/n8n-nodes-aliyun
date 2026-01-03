@@ -59,6 +59,10 @@ export const visionFields: INodeProperties[] = [
 				name: 'Video Frames | 视频帧(图片列表)',
 				value: 'videoFrames',
 			},
+			{
+				name: 'Mixed (Image + Video) | 图+视频混合',
+				value: 'mixed',
+			},
 		],
 		default: 'image',
 		description: 'Choose how to provide visual input | 选择视觉输入类型',
@@ -101,7 +105,7 @@ export const visionFields: INodeProperties[] = [
 			show: {
 				resource: ['vision'],
 				operation: ['visionUnderstand'],
-				visionMediaType: ['image'],
+				visionMediaType: ['image', 'mixed'],
 			},
 		},
 	},
@@ -116,7 +120,7 @@ export const visionFields: INodeProperties[] = [
 			show: {
 				resource: ['vision'],
 				operation: ['visionUnderstand'],
-				visionMediaType: ['videoUrl'],
+				visionMediaType: ['videoUrl', 'mixed'],
 			},
 		},
 	},
@@ -135,7 +139,7 @@ export const visionFields: INodeProperties[] = [
 			show: {
 				resource: ['vision'],
 				operation: ['visionUnderstand'],
-				visionMediaType: ['videoFrames'],
+				visionMediaType: ['videoFrames', 'mixed'],
 			},
 		},
 	},
@@ -154,7 +158,7 @@ export const visionFields: INodeProperties[] = [
 			show: {
 				resource: ['vision'],
 				operation: ['visionUnderstand'],
-				visionMediaType: ['videoUrl', 'videoFrames'],
+				visionMediaType: ['videoUrl', 'videoFrames', 'mixed'],
 			},
 		},
 	},

@@ -40,7 +40,7 @@ Follow the [n8n community node installation guide](https://docs.n8n.io/integrati
 
 #### Vision Operations
 
-- **Vision Understanding** - Answer questions about images or videos with Qwen-VL models (qwen3-vl-plus, qwen-vl-plus, qwen-vl-max)
+- **Vision Understanding** - Answer questions about images or videos, with optional mixed image + video input (qwen3-vl-plus, qwen-vl-plus, qwen-vl-max)
 
 #### Audio Operations
 

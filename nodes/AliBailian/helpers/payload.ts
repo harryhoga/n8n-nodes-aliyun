@@ -160,16 +160,30 @@ export function buildVisionPayload(
 		}),
 	);
 
+	const imagesRaw = getParameter<string | string[] | undefined>(
+		context,
+		itemIndex,
+		'visionImageUrls',
+		{
+			defaultValue: undefined,
+		},
+	);
+	const images = toStringArray(imagesRaw);
+	const videoUrlRaw = getParameter<string>(context, itemIndex, 'visionVideoUrl', {
+		defaultValue: '',
+	});
+	const videoUrl = typeof videoUrlRaw === 'string' ? videoUrlRaw.trim() : '';
+	const framesRaw = getParameter<string | string[] | undefined>(
+		context,
+		itemIndex,
+		'visionVideoFrames',
+		{
+			defaultValue: undefined,
+		},
+	);
+	const frames = toStringArray(framesRaw);
+
 	if (mediaType === 'image') {
-		const imagesRaw = getParameter<string | string[] | undefined>(
-			context,
-			itemIndex,
-			'visionImageUrls',
-			{
-				defaultValue: undefined,
-			},
-		);
-		const images = toStringArray(imagesRaw);
 		if (!images || images.length === 0) {
 			throw new NodeOperationError(
 				context.getNode(),
@@ -181,7 +195,6 @@ export function buildVisionPayload(
 			content.push({ image: url });
 		}
 	} else if (mediaType === 'videoUrl') {
-		const videoUrl = getParameter<string>(context, itemIndex, 'visionVideoUrl').trim();
 		if (!videoUrl) {
 			throw new NodeOperationError(
 				context.getNode(),
@@ -195,15 +208,6 @@ export function buildVisionPayload(
 		}
 		content.push(videoItem);
 	} else if (mediaType === 'videoFrames') {
-		const framesRaw = getParameter<string | string[] | undefined>(
-			context,
-			itemIndex,
-			'visionVideoFrames',
-			{
-				defaultValue: undefined,
-			},
-		);
-		const frames = toStringArray(framesRaw);
 		if (!frames || frames.length === 0) {
 			throw new NodeOperationError(
 				context.getNode(),
@@ -212,6 +216,40 @@ export function buildVisionPayload(
 			);
 		}
 		const videoItem: IDataObject = { video: frames };
+		if (fps !== undefined && fps > 0) {
+			videoItem.fps = fps;
+		}
+		content.push(videoItem);
+	} else if (mediaType === 'mixed') {
+		if (!images || images.length === 0) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'图+视频混合模式需要至少一张图片 URL Mixed mode requires at least one image URL.',
+				{ itemIndex },
+			);
+		}
+		for (const url of images) {
+			content.push({ image: url });
+		}
+
+		const hasVideoUrl = videoUrl !== '';
+		const hasFrames = Boolean(frames && frames.length > 0);
+		if (hasVideoUrl && hasFrames) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'混合模式仅支持一种视频输入(视频链接或帧列表二选一)。',
+				{ itemIndex },
+			);
+		}
+		if (!hasVideoUrl && !hasFrames) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'图+视频混合模式需要提供视频链接或视频帧列表。',
+				{ itemIndex },
+			);
+		}
+
+		const videoItem: IDataObject = hasVideoUrl ? { video: videoUrl } : { video: frames };
 		if (fps !== undefined && fps > 0) {
 			videoItem.fps = fps;
 		}

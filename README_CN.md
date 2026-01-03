@@ -40,7 +40,7 @@
 
 #### 视觉理解
 
-- **视觉理解** - 使用 Qwen-VL 模型对图片或视频进行问答 (模型: qwen3-vl-plus, qwen-vl-plus, qwen-vl-max)
+- **视觉理解** - 使用 Qwen-VL 模型对图片或视频进行问答,支持图+视频混合输入 (模型: qwen3-vl-plus, qwen-vl-plus, qwen-vl-max)
 
 #### 音频操作
 
