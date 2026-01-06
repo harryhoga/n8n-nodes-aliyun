@@ -780,9 +780,10 @@ function buildErrorObject(
 	}
 
 	if (error instanceof AliBailianApiError) {
+		const friendlyMessage = getFriendlyApiErrorMessage(error);
 		return {
 			...base,
-			error: error.message,
+			error: friendlyMessage ?? error.message,
 			statusCode: error.statusCode,
 			response: cloneData(error.data ?? {}),
 		};
@@ -799,6 +800,18 @@ function buildErrorObject(
 		...base,
 		error: typeof error === 'string' ? error : 'Unknown error',
 	};
+}
+
+function getFriendlyApiErrorMessage(error: AliBailianApiError): string | undefined {
+	const data = error.data ?? {};
+	const code = typeof data.code === 'string' ? data.code : '';
+	const message = typeof data.message === 'string' ? data.message : '';
+
+	if (code === 'DataInspectionFailed' || message.includes('inappropriate content')) {
+		return '内容安全审核未通过(DataInspectionFailed)。请确认图片/视频内容合规、URL 可直接公网访问,必要时更换素材或上传到 OSS/CDN。';
+	}
+
+	return undefined;
 }
 
 /**
