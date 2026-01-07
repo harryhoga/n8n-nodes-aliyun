@@ -1793,6 +1793,16 @@ function buildImageOutpaintingPayload(
 			defaultValue: undefined,
 		}),
 	);
+	const topOffset = ensureNumber(
+		getParameter<number | undefined>(context, itemIndex, 'imageOutpaintTopOffset', {
+			defaultValue: undefined,
+		}),
+	);
+	const bottomOffset = ensureNumber(
+		getParameter<number | undefined>(context, itemIndex, 'imageOutpaintBottomOffset', {
+			defaultValue: undefined,
+		}),
+	);
 	const angle = ensureNumber(
 		getParameter<number | undefined>(context, itemIndex, 'imageOutpaintAngle', {
 			defaultValue: undefined,
@@ -1810,6 +1820,14 @@ function buildImageOutpaintingPayload(
 		context,
 		itemIndex,
 		'imageOutpaintLimitImageSize',
+		{
+			defaultValue: undefined,
+		},
+	);
+	const addWatermark = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'imageOutpaintAddWatermark',
 		{
 			defaultValue: undefined,
 		},
@@ -1835,6 +1853,12 @@ function buildImageOutpaintingPayload(
 	if (rightOffset !== undefined && rightOffset > 0) {
 		parameters.right_offset = rightOffset;
 	}
+	if (topOffset !== undefined && topOffset > 0) {
+		parameters.top_offset = topOffset;
+	}
+	if (bottomOffset !== undefined && bottomOffset > 0) {
+		parameters.bottom_offset = bottomOffset;
+	}
 	if (angle !== undefined && angle !== 0) {
 		parameters.angle = angle;
 	}
@@ -1843,6 +1867,9 @@ function buildImageOutpaintingPayload(
 	}
 	if (typeof limitImageSize === 'boolean') {
 		parameters.limit_image_size = limitImageSize;
+	}
+	if (typeof addWatermark === 'boolean') {
+		parameters.add_watermark = addWatermark;
 	}
 
 	return {

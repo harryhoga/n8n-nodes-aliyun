@@ -639,6 +639,32 @@ export const imageFields: INodeProperties[] = [
 		},
 	},
 	{
+		displayName: 'Top Offset | 上侧填充',
+		name: 'imageOutpaintTopOffset',
+		type: 'number',
+		default: 0,
+		description: 'Top offset pixels for padding | 向上额外填充的像素数量',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['imageOutpainting'],
+			},
+		},
+	},
+	{
+		displayName: 'Bottom Offset | 下侧填充',
+		name: 'imageOutpaintBottomOffset',
+		type: 'number',
+		default: 0,
+		description: 'Bottom offset pixels for padding | 向下额外填充的像素数量',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['imageOutpainting'],
+			},
+		},
+	},
+	{
 		displayName: 'Angle | 旋转角度',
 		name: 'imageOutpaintAngle',
 		type: 'number',
@@ -675,6 +701,19 @@ export const imageFields: INodeProperties[] = [
 		default: true,
 		description:
 			'Whether to limit the output image size after outpainting | 是否在外扩后限制输出尺寸',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['imageOutpainting'],
+			},
+		},
+	},
+	{
+		displayName: 'Add Watermark | 添加水印',
+		name: 'imageOutpaintAddWatermark',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to add the “AI生成” watermark | 是否添加“AI生成”水印',
 		displayOptions: {
 			show: {
 				resource: ['image'],
