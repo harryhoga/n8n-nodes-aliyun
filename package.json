@@ -1,9 +1,9 @@
 {
   "name": "@harryhoga/n8n-nodes-aliyun",
-  "version": "0.1.4",
+  "version": "0.1.6",
   "description": "This is an n8n community node that allows you to integrate Alibaba Cloud Aliyun Bailian AI capabilities and OSS functionality in your n8n workflows with dedicated credentials.",
   "keywords": [
-    "aliyun", "bailian", "qwen", "Qwen3", "Qwen3 Edit", "Tongyi", "Z-Image", "wan2.6", "wan2.2-animate", "n8n-community-node-package"
+    "aliyun", "bailian", "qwen", "Qwen3", "Qwen3 Image Edit Max/Plus", "Tongyi", "Z-Image", "wan2.6", "wan2.5", "wan2.2-animate", "n8n-community-node-package"
   ],
   "license": "MIT",
   "homepage": "https://github.com/harryhoga/n8n-nodes-aliyun",

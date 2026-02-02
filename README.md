@@ -36,6 +36,7 @@ Follow the [n8n community node installation guide](https://docs.n8n.io/integrati
 
 - **Text to Image** - Generate images from prompts (wan2.6-t2i, z-image-turbo, wan2.5-t2i-preview, etc.)
 - **Image to Image (Wan)** - Transform images with Wan image editing (wan2.5-i2i-preview, wanx2.1-imageedit)
+- **Multimodal Image Edit (Qwen)** - Multi-image + text instruction image editing (qwen-image-edit, qwen-image-edit-plus, qwen-image-edit-max)
 - **Wan 2.6 Image Generation & Edit** - Use wan2.6-image for both text-only generation and image+text editing; optional interleaved output (wan2.6-image)
 
 #### Vision Operations

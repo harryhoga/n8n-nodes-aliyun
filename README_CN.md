@@ -36,6 +36,7 @@
 
 - **文生图** - 根据文本提示词生成图片 (模型: wan2.6-t2i, z-image-turbo, wan2.5-t2i-preview 等)
 - **图生图(通义万相)** - 使用万相图像编辑转换图片 (模型: wan2.5-i2i-preview, wanx2.1-imageedit)
+- **多模态图像编辑(Qwen)** - 支持多图输入与文本指令的图像编辑 (模型: qwen-image-edit, qwen-image-edit-plus, qwen-image-edit-max)
 - **万相 2.6 图像生成与编辑** - 使用 wan2.6-image 同时支持纯文生图与图文编辑,并可选图文混排输出 (模型: wan2.6-image)
 
 #### 视觉理解
