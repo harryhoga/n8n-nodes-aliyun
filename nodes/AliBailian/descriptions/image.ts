@@ -10,7 +10,6 @@ import {
 	TEXT_TO_IMAGE_STYLE_OPTIONS,
 	TEXT_TO_IMAGE_MODELS_WITH_STYLE,
 	TEXT_TO_IMAGE_MODELS_WITH_REFERENCE,
-	TEXT_TO_IMAGE_MODELS_WITH_COUNT,
 	WAN26_IMAGE_SIZE_SUGGESTIONS,
 } from '../helpers/constants';
 
@@ -288,14 +287,13 @@ export const imageFields: INodeProperties[] = [
 		default: 'wan2.5-t2i-preview',
 		required: true,
 		description: 'Select the text-to-image model variant | 选择调用的文生图模型版本',
-		displayOptions: {
-			show: {
-				resource: ['image'],
-				operation: ['textToImage'],
-				imageModel: TEXT_TO_IMAGE_MODELS_WITH_COUNT,
-			},
+	displayOptions: {
+		show: {
+			resource: ['image'],
+			operation: ['textToImage'],
 		},
 	},
+},
 	{
 		displayName: 'Image Count | 图片数量',
 		name: 'imageCountZImage',
@@ -918,22 +916,77 @@ export const imageFields: INodeProperties[] = [
 		default: 1,
 		typeOptions: {
 			minValue: 1,
-			maxValue: 4,
+			maxValue: 6,
 		},
-		description: 'Number of edited images to return | 生成的编辑结果数量',
+		description:
+			'Number of edited images to return (qwen-image-edit only supports 1) | 生成的编辑结果数量(qwen-image-edit 仅支持 1)',
 		displayOptions: {
 			show: {
 				resource: ['image'],
 				operation: ['multimodalEdit'],
+				imageEditQwenModel: ['qwen-image-edit-plus', 'qwen-image-edit-max'],
 			},
 		},
 	},
 	{
-		displayName: 'Watermark | 水印',
-		name: 'imageEditQwenWatermark',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to overlay the “AI生成” watermark | 是否在右下角添加“AI生成”水印',
+		displayName: 'Image Count | 图片数量',
+		name: 'imageEditQwenCountFixed',
+		type: 'notice',
+		typeOptions: {
+			notice: 'info',
+		},
+		default: '提示: qwen-image-edit 仅支持输出 1 张图片。',
+		displayOptions: {
+			show: {
+				resource: ['image'],
+				operation: ['multimodalEdit'],
+				imageEditQwenModel: ['qwen-image-edit'],
+			},
+		},
+	},
+	{
+		displayName: 'Advanced Options | 高级选项',
+		name: 'imageEditQwenAdvancedOptions',
+		type: 'collection',
+		placeholder: 'Add option | 添加选项',
+		default: {},
+		options: [
+			{
+				displayName: 'Prompt Extend | 智能加词',
+				name: 'imageEditQwenPromptExtend',
+				type: 'boolean',
+				default: true,
+				description:
+					'Whether to enable prompt_extend for automatic prompt refinement | 是否启用模型智能加词',
+			},
+			{
+				displayName: 'Seed | 随机种子',
+				name: 'imageEditQwenSeed',
+				type: 'number',
+				default: 0,
+				typeOptions: {
+					minValue: 0,
+					maxValue: 2147483647,
+					showRandomValueButton: true,
+				},
+				description: 'Optional seed to improve reproducibility | 固定随机种子以提升复现性',
+			},
+			{
+				displayName: 'Seed Randomize | 随机生成种子',
+				name: 'imageEditQwenRandomizeSeed',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to ignore the seed input and generate a random value at runtime | 是否忽略输入种子并在运行时随机生成',
+			},
+			{
+				displayName: 'Watermark | 水印',
+				name: 'imageEditQwenWatermark',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to overlay the “AI生成” watermark | 是否在右下角添加“AI生成”水印',
+			},
+		],
 		displayOptions: {
 			show: {
 				resource: ['image'],

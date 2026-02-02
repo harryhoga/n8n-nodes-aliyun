@@ -1930,25 +1930,68 @@ function buildMultimodalImageEditPayload(
 		parameters.negative_prompt = negativePrompt;
 	}
 
+	const promptExtend = getParameter<boolean>(context, itemIndex, 'imageEditQwenAdvancedOptions.imageEditQwenPromptExtend', {
+		defaultValue: true,
+		fallback: ['imageEditQwenPromptExtend'],
+	});
+	parameters.prompt_extend = promptExtend;
+
 	const count = ensureNumber(
 		getParameter<number | undefined>(context, itemIndex, 'imageEditQwenCount', {
 			defaultValue: undefined,
 		}),
 	);
 	if (count !== undefined) {
-		parameters.image_count = count;
+		if (model === 'qwen-image-edit' && count !== 1) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'qwen-image-edit 仅支持输出 1 张图片,请将图片数量设置为 1.',
+				{ itemIndex },
+			);
+		}
+		if ((model === 'qwen-image-edit-plus' || model === 'qwen-image-edit-max') && count > 6) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'qwen-image-edit-plus 与 qwen-image-edit-max 最多支持输出 6 张图片,请调整图片数量.',
+				{ itemIndex },
+			);
+		}
+		parameters.n = count;
 	}
 
 	const watermark = getParameter<boolean | undefined>(
 		context,
 		itemIndex,
-		'imageEditQwenWatermark',
+		'imageEditQwenAdvancedOptions.imageEditQwenWatermark',
 		{
 			defaultValue: undefined,
+			fallback: ['imageEditQwenWatermark'],
 		},
 	);
 	if (typeof watermark === 'boolean') {
 		parameters.watermark = watermark;
+	}
+
+	const seed = getParameter<number | undefined>(
+		context,
+		itemIndex,
+		'imageEditQwenAdvancedOptions.imageEditQwenSeed',
+		{ defaultValue: undefined, fallback: ['imageEditQwenSeed'] },
+	);
+	const randomizeSeed = getParameter<boolean | undefined>(
+		context,
+		itemIndex,
+		'imageEditQwenAdvancedOptions.imageEditQwenRandomizeSeed',
+		{ defaultValue: false, fallback: ['imageEditQwenRandomizeSeed'] },
+	);
+	const range = IMAGE_EDIT_SEED_RANGE[model] ?? DEFAULT_SEED_RANGE;
+	let seedValue = ensureNumber(seed);
+	if (randomizeSeed) {
+		seedValue = randomInt(range.min, range.max + 1);
+	}
+	if (seedValue !== undefined) {
+		const clamped = Math.max(range.min, Math.min(range.max, seedValue));
+		parameters.seed = clamped;
 	}
 
 	return {

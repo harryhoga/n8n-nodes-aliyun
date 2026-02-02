@@ -114,6 +114,16 @@ export const MULTIMODAL_IMAGE_EDIT_MODEL_OPTIONS: OptionItem[] = [
 		value: 'qwen-image-edit',
 		description: '支持多图输入与文本指令的精细图像编辑模型。',
 	},
+	{
+		name: 'Qwen-Image-Edit-Plus · 通义千问图像编辑 Plus',
+		value: 'qwen-image-edit-plus',
+		description: '增强版图像编辑模型,支持更高质量和更稳定的多图编辑。',
+	},
+	{
+		name: 'Qwen-Image-Edit-Max · 通义千问图像编辑 Max',
+		value: 'qwen-image-edit-max',
+		description: '旗舰版图像编辑模型,适合复杂指令和更高质量的多图编辑。',
+	},
 ];
 
 export const IMAGE_OUTPAINT_MODEL_OPTIONS: OptionItem[] = [
@@ -530,6 +540,8 @@ export const IMAGE_EDIT_SEED_RANGE: Record<string, SeedRange> = {
 	'wan2.5-i2i-preview': DEFAULT_SEED_RANGE,
 	'wanx2.1-imageedit': DEFAULT_SEED_RANGE,
 	'qwen-image-edit': DEFAULT_SEED_RANGE,
+	'qwen-image-edit-plus': DEFAULT_SEED_RANGE,
+	'qwen-image-edit-max': DEFAULT_SEED_RANGE,
 };
 export interface DurationOption {
 	name: string;
